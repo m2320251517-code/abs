@@ -19,6 +19,8 @@ input[type=number]{width:6em}.file input{display:none}
 .status{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;font-size:.85rem}
 .status li{background:#1d262d;border-radius:6px;padding:4px 10px}
 #msg{color:#9fd8bd}
+.count{text-align:center;margin:8px 0}.bso{font-size:1.7rem;font-weight:700;letter-spacing:.05em}.end:not(:empty){font-size:2rem;font-weight:800;background:#fff;color:#111;border-radius:8px;padding:6px}
+.countBtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 fieldset{border:1px solid #2c3840;border-radius:8px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
 details label,.grid label{display:inline-block;margin:6px 10px 6px 0}
 .wide{display:flex;gap:8px;align-items:center;margin:8px 0}.wide input{flex:1;min-width:0}
@@ -43,6 +45,12 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}td,th{b
 <section id="main" class="tab on">
   <div class="stage"><canvas id="view" width="640" height="360"></canvas></div>
   <div id="big" class="verdict">대기</div>
+  <div class="count"><div class="bso"></div><div class="end" role="status"></div></div>
+  <div class="countBtns">
+    <button data-count="STRIKE">마지막 투구: 스트라이크</button><button data-count="BALL">볼</button><button data-count="FOUL">파울</button><button data-count="REVIEW">보류</button>
+    <button id="cUndo">마지막 투구 취소</button><button id="cReset">카운트 초기화</button>
+    <label><input id="voice" type="checkbox" checked> 음성 안내</label><button id="voiceTest">음성 시험</button>
+  </div>
   <ul class="status">
     <li>카메라 <b id="stCam">미연결</b></li>
     <li>자세 모델 <b id="stModel">불러오기 전</b></li>
@@ -103,6 +111,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}td,th{b
 
 <section id="result" class="tab">
   <div id="big2" class="verdict">대기</div>
+  <div class="count"><div class="bso"></div><div class="end" role="status"></div></div>
   <div class="stage"><canvas id="resCv" width="640" height="360"></canvas></div>
   <button id="btnReplay">투구 영상 다시 보기</button>
   <table id="detail"></table>
@@ -424,7 +433,21 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}td,th{b
     return Math.sqrt(Math.max(0, 1 - corr));
   }
 
-  const api = { detectBlobs, fitTrack, Tracker, buildZone, profileFromZone, estimateCrossing, classifyLocation, detectCatch, analyzeSwing, locationConfidence, judge, signature, signatureDiff, DEFAULT_PROFILE };
+  /* ---------- 볼카운트: 투구 목록에서 매번 다시 계산 (재판정해도 중복 가산 없음) ---------- */
+  /* events: [{id,batter,v}]  v: STRIKE | BALL | REVIEW | FOUL */
+  function countState(events) {
+    let b = 0, s = 0, end = null, batter = null;
+    for (const e of events) {
+      if (end || e.batter !== batter) { b = 0; s = 0; end = null; batter = e.batter; }
+      if (e.v === 'STRIKE') s++;
+      else if (e.v === 'BALL') b++;
+      else if (e.v === 'FOUL' && s < 2) s++;
+      if (s >= 3) end = '삼진 아웃'; else if (b >= 4) end = '볼넷';
+    }
+    return { balls: b, strikes: s, end, batter };
+  }
+
+  const api = { countState, detectBlobs, fitTrack, Tracker, buildZone, profileFromZone, estimateCrossing, classifyLocation, detectCatch, analyzeSwing, locationConfidence, judge, signature, signatureDiff, DEFAULT_PROFILE };
   if (typeof module !== 'undefined') module.exports = api; else root.ABS = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -619,6 +642,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}td,th{b
   }
   function newTracker() { tracker = new ABS.Tracker({ gate: 35, startGate: 70, maxMiss: 3, minPts: 6, minTravel: H * 0.08, maxRms: 3.5 }); lastBall = null; }
   $('btnStart').onclick = async () => {
+    speak('분석 시작');
     if (!source) return say('먼저 카메라를 연결하거나 영상을 여세요.');
     if (!calValid()) return say('먼저 보정을 저장하세요.');
     try { await Pose.load(); } catch (e) { return say('자세 모델이 없어 분석을 시작할 수 없습니다.'); }
@@ -668,7 +692,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}td,th{b
         catcherX: catcherX == null ? cal.rois.catcher.x + cal.rois.catcher.w / 2 : catcherX,
         catchInfo: ci, refIndex: nearest(imgs, frameT), cameraConf: cameraConf(), manualCatch: false, zone: null, kp: null
       };
-      makeZone(); decide(); await persist(); show('result');
+      makeZone(); decide(); record(last.id, last.batter, last.out.verdict); await persist(); show('result');
       $('stBat').textContent = batter.some(b => b.kp) ? '탐지됨' : '탐지 실패';
       $('stCat').textContent = mitt.length ? '탐지됨' : '탐지 실패';
       say('판정 완료. 결과를 확인한 뒤 분석 시작을 누르면 다음 투구를 받습니다.' + (source === 'file' ? ' 파일은 처음부터 다시 분석합니다.' : ''));
@@ -696,6 +720,45 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}td,th{b
     const label = L.out.verdict;
     for (const id of ['big', 'big2']) { $(id).textContent = label; $(id).className = 'verdict ' + label; }
   }
+
+  /* ---------- 볼카운트와 음성 ---------- */
+  let events = Store.get('count', []);
+  const WORD = { STRIKE: '스트라이크', BALL: '볼', REVIEW: '리뷰', FOUL: '파울' };
+  function speak(text) {
+    if (!$('voice').checked || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; speechSynthesis.speak(u);
+  }
+  function renderCount() {
+    let c = ABS.countState(events);
+    if (c.batter !== null && c.batter !== batterName()) c = { balls: 0, strikes: 0, end: null };
+    const dots = (n, max) => '●'.repeat(Math.min(n, max)) + '○'.repeat(Math.max(0, max - n));
+    document.querySelectorAll('.bso').forEach(e => { e.textContent = `B ${dots(c.balls, 4)}  S ${dots(c.strikes, 3)}  (${c.balls}-${c.strikes})`; });
+    document.querySelectorAll('.end').forEach(e => { e.textContent = c.end ? c.end + '!' : ''; });
+  }
+  function batterName() { return $('batter').value.trim() || '타자'; }
+  /* 같은 id는 교체하므로 다시 판정해도 한 번만 계산 */
+  function record(id, batter, v) {
+    const old = events.find(e => e.id === id);
+    if (old && old.v === v) return;
+    if (old) old.v = v; else events.push({ id, batter, v });
+    events = events.slice(-200); Store.set('count', events); renderCount();
+    const c = ABS.countState(events);
+    speak(WORD[v] + '. ' + (c.end ? c.end : `${c.balls}볼 ${c.strikes}스트라이크`));
+  }
+  document.querySelectorAll('[data-count]').forEach(b => b.onclick = () => {
+    const e = events[events.length - 1];
+    if (!e) return say('수정할 투구가 없습니다.');
+    record(e.id, e.batter, b.dataset.count);
+  });
+  $('cUndo').onclick = () => { events.pop(); Store.set('count', events); renderCount(); };
+  $('cReset').onclick = () => { events = []; Store.set('count', events); renderCount(); };
+  $('voiceTest').onclick = () => speak('스트라이크. 음성 안내 시험입니다.');
+  $('batter').addEventListener('input', renderCount);
+  renderCount();
+
+  /* 재판정: 아직 카운트에 남아 있는 투구만 갱신 */
+  function recount() { if (events.some(e => e.id === last.id)) record(last.id, last.batter, last.out.verdict); }
 
   /* ---------- 그리기 ---------- */
   function box(c, r, color, text) { c.strokeStyle = c.fillStyle = color; c.lineWidth = 2; c.strokeRect(r.x, r.y, r.w, r.h); c.font = '13px sans-serif'; c.fillText(text, r.x + 3, r.y + 14); }
@@ -746,16 +809,16 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0}td,th{b
     if (!k) return alert('이 프레임에서 포수를 탐지하지 못했습니다.');
     const m = k[+cal.mitt];
     last.refIndex = i; last.manualCatch = true; last.catchInfo = { t, conf: 0.9, mittConf: m.v, mitt: m };
-    makeZone(); decide(); await persist(); renderZone();
+    makeZone(); decide(); recount(); await persist(); renderZone();
   };
-  $('btnApply').onclick = async () => { if (!last) return; const z = readZone(); if (!z) return; last.zone = z; decide(); await persist(); show('result'); };
+  $('btnApply').onclick = async () => { if (!last) return; const z = readZone(); if (!z) return; last.zone = z; decide(); recount(); await persist(); show('result'); };
   $('btnSaveZone').onclick = () => {
     if (!last) return; const z = readZone(); if (!z) return;
     if (!z.basis) return alert('타자 관절이 탐지된 존에서만 타자 설정을 저장할 수 있습니다.');
     const p = profiles(); p[last.batter] = ABS.profileFromZone(z, z.basis);
     alert(Store.set('profiles', p) ? last.batter + ' 설정을 저장했습니다.' : '저장에 실패했습니다.');
   };
-  $('btnResetZone').onclick = () => { if (!last) return; const p = profiles(); delete p[last.batter]; Store.set('profiles', p); makeZone(); decide(); renderZone(); };
+  $('btnResetZone').onclick = () => { if (!last) return; const p = profiles(); delete p[last.batter]; Store.set('profiles', p); makeZone(); decide(); recount(); persist(); renderZone(); };
 
   /* ---------- 결과 화면 ---------- */
   const rows = (el, list, head) => { el.textContent = ''; (head ? [head] : []).concat(list).forEach((r, i) => { const tr = el.insertRow(); r.forEach(v => { const c = document.createElement(head && !i ? 'th' : 'td'); c.textContent = v; tr.appendChild(c); }); }); };
