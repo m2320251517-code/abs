@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ABS 존 트래커</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overscroll-behavior:none;background:#0d1114;color:#eef2f4;font-family:system-ui,sans-serif}
+body{max-width:900px;margin:0 auto;padding:8px 16px 24px}
+#view{display:block;margin:0 auto;max-width:100%;max-height:68vh;background:#000;border-radius:8px}
+#view.edit{touch-action:none;outline:3px solid #ffd54a}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button,.btn,select{font:inherit;color:inherit;background:#1d272e;border:1px solid #3b4a55;border-radius:8px;padding:11px 14px;cursor:pointer}
+#next{flex:1 0 100%;font-size:1.4rem;font-weight:700;background:#1f7a55}
+#next:disabled{opacity:.4}
+.btn input{display:none}
+#msg{margin:8px 0 0;color:#a5e0c4;min-height:1.5em}
+#log{display:none;position:fixed;inset:0;overflow:auto;background:#0d1114;padding:16px;z-index:2}
+#log.on{display:block}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+#list figure{margin:0}#list img{width:100%;border-radius:6px;display:block}#list figcaption{font-size:.8rem}
+#list figure.big{grid-column:1/-1}
+#video{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none}
+html,body{background:#070b14}
+header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#10234a,#0b1730);border-bottom:3px solid #33d6c8;border-radius:8px 8px 0 0;padding:8px 14px;margin-bottom:8px}
+header b{font-size:1.15rem;letter-spacing:.12em;font-style:italic}header b span{color:#33d6c8}
+#state{font-size:.8rem;font-weight:700;border-radius:20px;padding:3px 12px;background:#26324a}#state.live{background:#c4283c}#state.rep{background:#33d6c8;color:#06231f}
+#view{max-height:54vh}
+#panel{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;background:#0e1728;border:1px solid #223254;border-radius:10px;padding:10px;margin-top:8px}
+#chart{width:100%;height:auto;display:block}
+#info small{color:#8fa3c8;display:block;letter-spacing:.08em}#count{font-size:2rem;font-weight:800}
+#next{background:linear-gradient(90deg,#127c74,#1c5fa8);border:0}
+button,.btn,select{background:#121d33;border-color:#2b3e63}
+.del{width:100%;margin-top:4px;padding:6px;color:#ff9b9b}#delLast{margin-top:8px;padding:7px 10px;font-size:.85rem}
+#clearAllMain{width:100%;margin-top:7px;padding:8px 6px;font-size:.82rem;color:#ff9b9b;border-color:#75404a}
+</style>
+</head>
+<body>
+<header><b><span>ABS</span> ZONE TRACKER</b><i id="state">대기</i></header>
+<canvas id="view" width="360" height="480"></canvas>
+<p id="msg" role="status">카메라 켜기를 누르세요.</p>
+<div id="panel"><canvas id="chart" width="300" height="340" aria-label="투구 도착 위치 존"></canvas><div id="info"><small>저장된 투구</small><div id="count">0구</div><small>점 = 궤적이 마지막으로 인식된 화면 위치 (최근 10구)<br>판정이나 실제 홈플레이트 통과 위치가 아닙니다.</small><button id="delLast" disabled>🗑 마지막 투구 지우기</button>
+<button id="clearAllMain" type="button">🗑 저장된 전체 투구 지우기</button></div></div>
+<div class="row">
+  <button id="next" disabled>다음 투구</button>
+  <button id="replay" disabled>▶ 저번 투구 리플레이</button>
+  <button id="cam">카메라 켜기</button>
+  <button id="edit">위치 조정</button>
+  <button id="open">투구 기록</button>
+  <button id="relearn">배경 다시 학습</button>
+  <label class="btn">영상 파일<input id="file" type="file" accept="video/*"></label>
+  <select id="sens" aria-label="공 인식 민감도"><option value="auto">민감도 자동(권장)</option><option value="high">민감도 높음(어두울 때)</option><option value="low">민감도 낮음(잡음 많을 때)</option></select>
+</div>
+<div id="log">
+  <div class="row"><button id="close">카메라로 돌아가기</button><button id="clear">🗑 기록 모두 지우기</button></div>
+  <div id="list"></div>
+</div>
+<video id="video" playsinline muted></video>
+<script>/* 순수 계산 로직: DOM에 의존하지 않으며 브라우저와 Node 양쪽에서 동작 */
+(function (root) {
+  'use strict';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- 공 후보 탐지 (3프레임 차분 + 연결 성분) ---------- */
+  function detectBlobs(prev, cur, next, w, h, o) {
+    const x0 = Math.max(0, o.roi.x | 0), y0 = Math.max(0, o.roi.y | 0);
+    const x1 = Math.min(w, Math.ceil(o.roi.x + o.roi.w)), y1 = Math.min(h, Math.ceil(o.roi.y + o.roi.h));
+    const mask = new Uint8Array(w * h);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = y * w + x, c = cur[i];
+      if (c >= o.minBright && c - prev[i] >= o.diff && c - next[i] >= o.diff) mask[i] = 1;
+    }
+    const out = [], stack = [], big = [];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (!mask[y * w + x]) continue;
+      mask[y * w + x] = 0; stack.push(y * w + x);
+      let n = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0, ax = x, bx = x, ay = y, by = y;
+      while (stack.length) {
+        const i = stack.pop(), px = i % w, py = (i / w) | 0;
+        n++; sx += px; sy += py; xx += px * px; yy += py * py; xy += px * py;
+        if (px < ax) ax = px; if (px > bx) bx = px; if (py < ay) ay = py; if (py > by) by = py;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const qx = px + dx, qy = py + dy;
+          if (qx < 0 || qy < 0 || qx >= w || qy >= h || !mask[qy * w + qx]) continue;
+          mask[qy * w + qx] = 0; stack.push(qy * w + qx);
+        }
+      }
+      if (n > o.maxArea) { big.push({ ax, bx, ay, by }); continue; }
+      if (n < o.minArea) continue;
+      /* 2차 모멘트로 타원 근사: 흐려져 길쭉해진 공도 방향과 무관하게 허용 */
+      const mx = sx / n, my = sy / n, vx = xx / n - mx * mx + 1 / 12, vy = yy / n - my * my + 1 / 12, cv = xy / n - mx * my;
+      const d = Math.hypot((vx - vy) / 2, cv), major = 2 * Math.sqrt((vx + vy) / 2 + d), minor = 2 * Math.sqrt(Math.max(1 / 12, (vx + vy) / 2 - d));
+      const elong = major / minor, fill = n / (Math.PI * major * minor);
+      if (elong > 8 || fill < 0.65) continue;
+      out.push({ x: mx, y: my, r: Math.max(1, minor), score: clamp(fill, 0, 1) * (elong > 5 ? 0.75 : 1) });
+    }
+    const clear = o.clutter ? out.filter(c => !big.some(r => c.x >= r.ax - 5 && c.x <= r.bx + 5 && c.y >= r.ay - 5 && c.y <= r.by + 5)) : out;
+    return clear.sort((a, b) => b.score - a.score).slice(0, 30);
+  }
+
+  /* ---------- 최소제곱 다항식 적합 ---------- */
+  function solve(A, b) {
+    const n = b.length;
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (Math.abs(A[p][c]) < 1e-12) return null;
+      [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+      for (let r = 0; r < n; r++) {
+        if (r === c) continue;
+        const f = A[r][c] / A[c][c];
+        for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+        b[r] -= f * b[c];
+      }
+    }
+    return b.map((v, i) => v / A[i][i]);
+  }
+  function polyfit(ts, vs, deg) {
+    const n = deg + 1;
+    const A = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0);
+    ts.forEach((t, k) => {
+      for (let i = 0; i < n; i++) {
+        b[i] += vs[k] * t ** i;
+        for (let j = 0; j < n; j++) A[i][j] += t ** (i + j);
+      }
+    });
+    const inv = A.map(r => r.slice());
+    const c = solve(A, b);
+    if (!c) return null;
+    const f = t => c.reduce((s, ci, i) => s + ci * t ** i, 0);
+    const sse = ts.reduce((s, t, k) => s + (f(t) - vs[k]) ** 2, 0);
+    const rms = Math.sqrt(sse / Math.max(1, ts.length - n));
+    /* 예측 지점의 분산 배율: v' (X'X)^-1 v */
+    const leverage = t => {
+      const v = Array.from({ length: n }, (_, i) => t ** i);
+      const z = solve(inv.map(r => r.slice()), v.slice());
+      return z ? Math.max(0, v.reduce((s, vi, i) => s + vi * z[i], 0)) : Infinity;
+    };
+    return { f, rms, leverage };
+  }
+  function fitTrack(pts) {
+    if (pts.length < 4) return null;
+    const t0 = pts[pts.length - 1].t, ts = pts.map(p => p.t - t0);
+    const deg = pts.length >= 6 ? 2 : 1;
+    const fx = polyfit(ts, pts.map(p => p.x), deg), fy = polyfit(ts, pts.map(p => p.y), deg);
+    if (!fx || !fy) return null;
+    return {
+      rms: Math.hypot(fx.rms, fy.rms),
+      at: t => ({ x: fx.f(t - t0), y: fy.f(t - t0) }),
+      sigma: (t, floor) => Math.max(floor, Math.hypot(fx.rms, fy.rms)) * Math.sqrt(1 + fx.leverage(t - t0))
+    };
+  }
+
+  const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+
+  /* ---------- 추적기: 관측값만 저장하고 예측값은 연결에만 사용 ---------- */
+  class Tracker {
+    constructor(o) { this.o = Object.assign({ gate: 40, startGate: 90, maxMiss: 3, minPts: 5, minTravel: 30, maxRms: 4 }, o); this.tracks = []; }
+    predict(tr, t) {
+      const p = tr.pts, b = p[p.length - 1];
+      if (p.length < 2) return { x: b.x, y: b.y };
+      const a = p[p.length - 2], k = (t - b.t) / (b.t - a.t);
+      return { x: b.x + (b.x - a.x) * k, y: b.y + (b.y - a.y) * k };
+    }
+    /* 새로 종료된 투구 궤적을 반환 (없으면 null) */
+    update(cands, t) {
+      const used = new Set(), next = [], done = [], s = this.o.start;
+      this.tracks.sort((a, b) => b.pts.length - a.pts.length);
+      for (const tr of this.tracks) {
+        const q = this.predict(tr, t), first = tr.pts.length < 2;
+        const near = cands.map((c, i) => ({ c, i, d: Math.hypot(c.x - q.x, c.y - q.y) }))
+          .filter(m => first ? m.d > 1.5 && m.d < this.o.startGate : m.d < this.o.gate * (1 + 0.5 * tr.miss))
+          .sort((a, b) => a.d - b.d);
+        if (near.length) {
+          /* 두 번째 점은 타자 움직임 같은 잡음에 뺏기지 않도록 후보를 3개까지 유지 */
+          for (const m of near.slice(0, first ? 3 : 1)) { used.add(m.i); next.push({ pts: tr.pts.concat(Object.assign({ t }, m.c)).slice(-90), miss: 0 }); }
+        } else if (++tr.miss > this.o.maxMiss) done.push(tr);
+        else next.push(tr);
+      }
+      /* 놓는 영역이 지정되면 그 안의 후보는 모두 새 궤적의 시작점 (잡음 궤적에 뺏기지 않음) */
+      cands.forEach((c, i) => { if (s ? inside(c, s) : !used.has(i)) next.push({ pts: [Object.assign({ t }, c)], miss: 0 }); });
+      this.tracks = next.sort((a, b) => b.pts.length - a.pts.length).slice(0, 600);
+      return this.pick(done);
+    }
+    pick(list) {
+      return list.map(tr => this.extract(tr.pts)).filter(Boolean).sort((a, b) => b.length - a.length)[0] || null;
+    }
+    flush() { return this.pick(this.tracks); }
+    /* 앞의 팔 동작, 뒤의 미트·타자 동작을 잘라낸 가장 긴 투구 구간 */
+    extract(p) {
+      const min = this.o.minPts;
+      for (let len = p.length; len >= min; len--) for (let i = 0; i + len <= p.length; i++) {
+        const s = p.slice(i, i + len);
+        if (this.isPitch(s)) return s;
+      }
+      return null;
+    }
+    isPitch(p) {
+      const o = this.o;
+      if (p.length < o.minPts) return false;
+      const a = p[0], b = p[p.length - 1], net = Math.hypot(b.x - a.x, b.y - a.y), dur = b.t - a.t;
+      if (net < o.minTravel) return false;
+      if (o.start && !inside(a, o.start)) return false;
+      if (o.end && !inside(b, o.end)) return false;
+      if (dur > 2.5 || (o.minSpeed && net / dur < o.minSpeed)) return false;
+      let path = 0;
+      for (let i = 1; i < p.length; i++) path += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+      if (net / path < 0.85) return false;
+      const f = fitTrack(p);
+      return !!f && f.rms <= o.maxRms;
+    }
+    /* 화면 표시용: 놓는 영역에서 출발해 포수 쪽으로 곧게 가는 궤적만 (투수 동작 선은 숨김) */
+    best() {
+      const e = this.o.end, to = e && { x: e.x + e.w / 2, y: e.y + e.h / 2 }, d = p => Math.hypot(p.x - to.x, p.y - to.y);
+      return this.tracks.filter(({ pts: p }) => {
+        if (p.length < 4) return false;
+        let path = 0;
+        for (let i = 1; i < p.length; i++) path += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+        const a = p[0], b = p[p.length - 1], f = fitTrack(p);
+        return Math.hypot(b.x - a.x, b.y - a.y) / path >= 0.85 && (!to || d(b) < d(a) - 12) && f && f.rms <= this.o.maxRms;
+      }).sort((a, b) => b.pts.length - a.pts.length)[0] || null;
+    }
+  }
+
+  /* ---------- 스트라이크존: 팔꿈치~무릎, 좌우는 타자 몸 위치 기준 ---------- */
+  const DEFAULT_PROFILE = { gap: 0.15, width: 0.8, top: 0, bottom: 0 };
+  /* kp: MediaPipe 33개 관절(픽셀 좌표). towardX: 포수의 화면 x (존이 놓이는 방향) */
+  function buildZone(kp, towardX, profile) {
+    const p = Object.assign({}, DEFAULT_PROFILE, profile);
+    const need = [11, 12, 13, 14, 23, 24, 25, 26];
+    if (!kp || need.some(i => !kp[i])) return null;
+    const vis = i => kp[i].v == null ? 1 : kp[i].v;
+    const pick = (a, b) => {
+      const l = [a, b].filter(i => vis(i) >= 0.5);
+      return l.length ? l.reduce((s, i) => s + kp[i].y, 0) / l.length : null;
+    };
+    const elbow = pick(13, 14), knee = pick(25, 26);
+    if (elbow == null || knee == null) return null;
+    const mid = (a, b) => ({ x: (kp[a].x + kp[b].x) / 2, y: (kp[a].y + kp[b].y) / 2 });
+    const sh = mid(11, 12), hip = mid(23, 24);
+    const torso = Math.hypot(sh.x - hip.x, sh.y - hip.y);
+    if (!(torso > 5) || knee - elbow < torso * 0.3) return null;
+    const dir = towardX >= hip.x ? 1 : -1;
+    const xs = [11, 12, 23, 24, 25, 26].map(i => kp[i].x);
+    const edge = dir > 0 ? Math.max(...xs) : Math.min(...xs);
+    const inner = edge + dir * p.gap * torso, outer = inner + dir * p.width * torso;
+    const conf = need.slice(2).reduce((s, i) => s + vis(i), 0) / 6;
+    return {
+      left: Math.min(inner, outer), right: Math.max(inner, outer),
+      top: elbow + p.top * torso, bottom: knee + p.bottom * torso,
+      conf: clamp(conf, 0, 1), basis: { edge, dir, elbow, knee, torso }
+    };
+  }
+  /* 수동 수정한 존을 타자별 상대값으로 변환 */
+  function profileFromZone(z, b) {
+    const inner = b.dir > 0 ? z.left : z.right;
+    return {
+      gap: (inner - b.edge) * b.dir / b.torso, width: (z.right - z.left) / b.torso,
+      top: (z.top - b.elbow) / b.torso, bottom: (z.bottom - b.knee) / b.torso
+    };
+  }
+
+  /* ---------- 통과 위치: 포구 지점이 아닌 포구 직전 궤적에서 추정 ---------- */
+  function estimateCrossing(pts, tCatch, lead, leadErr, floorPx) {
+    const before = pts.filter(p => p.t < tCatch - 1e-6).slice(-10);
+    const fit = fitTrack(before);
+    if (!fit) return null;
+    const t = tCatch - lead, c = fit.at(t), last = before[before.length - 1];
+    const a = fit.at(t - leadErr), b = fit.at(t + leadErr);
+    const depthErr = Math.hypot(b.x - a.x, b.y - a.y) / 2;
+    const near = before.slice(-4).map(p => p.r).sort((m, n) => m - n);
+    return {
+      x: c.x, y: c.y, t, r: near[near.length >> 1], n: before.length, rms: fit.rms,
+      sigma: Math.hypot(fit.sigma(t, floorPx), depthErr),
+      gap: Math.max(0, t - last.t)
+    };
+  }
+  /* 존 경계에 공이 걸치면 통과. 오차 범위가 경계를 넘나들면 uncertain */
+  function classifyLocation(c, z, k) {
+    if (!c || !z || c.n < 5 || c.gap > 0.1 || !isFinite(c.sigma)) return { state: 'uncertain', margin: null };
+    const dx = Math.max(z.left - c.x, c.x - z.right), dy = Math.max(z.top - c.y, c.y - z.bottom);
+    const outside = dx > 0 || dy > 0 ? Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) : Math.max(dx, dy);
+    const margin = c.r - outside, e = (k || 1.5) * c.sigma;
+    return { state: margin - e >= 0 ? 'in' : margin + e < 0 ? 'out' : 'uncertain', margin };
+  }
+
+  /* ---------- 포구 순간: 공 궤적 끝 + 미트(포수 손목) 근접 + 미트 움직임 ---------- */
+  /* mitt: [{t,x,y,v}] , scale: 포수 몸통 길이(px) */
+  function detectCatch(pts, mitt, scale, dt) {
+    const fit = fitTrack(pts.slice(-8));
+    if (!fit || !mitt.length || !(scale > 0)) return null;
+    const tc = pts[pts.length - 1].t + dt;
+    const ball = fit.at(tc);
+    const near = mitt.reduce((a, b) => Math.abs(b.t - tc) < Math.abs(a.t - tc) ? b : a);
+    if (Math.abs(near.t - tc) > 0.15) return null;
+    const dist = Math.hypot(ball.x - near.x, ball.y - near.y) / scale;
+    const win = mitt.filter(m => Math.abs(m.t - tc) <= 0.25);
+    let move = 0;
+    for (let i = 1; i < win.length; i++) move = Math.max(move, Math.hypot(win[i].x - win[i - 1].x, win[i].y - win[i - 1].y) / scale);
+    if (dist > 0.9) return null;
+    const prox = clamp(1 - (dist - 0.25) / 0.65, 0, 1);
+    /* 미트가 거의 안 움직이는 포구도 있으므로 움직임은 보조 근거 */
+    const motion = clamp(0.8 + move, 0.8, 1);
+    return { t: tc, dist, move, mittConf: near.v, conf: prox * motion, mitt: near };
+  }
+
+  /* ---------- 스윙: 배트 모델이 없으므로 타자 손목 움직임으로 대체 추정 ---------- */
+  /* samples: [{t,kp}] */
+  function analyzeSwing(samples, th) {
+    const o = Object.assign({ swingTravel: 1.3, swingSpeed: 5, stillTravel: 0.5, stillSpeed: 2.5 }, th);
+    const s = [];
+    for (const f of samples) {
+      const k = f.kp;
+      if (!k || [11, 12, 15, 16, 23, 24].some(i => !k[i])) continue;
+      const v = Math.min(Math.max(k[15].v, k[16].v), 1);
+      if (v < 0.5) continue;
+      const w = [15, 16].filter(i => k[i].v >= 0.5);
+      const cx = (k[11].x + k[12].x + k[23].x + k[24].x) / 4, cy = (k[11].y + k[12].y + k[23].y + k[24].y) / 4;
+      const torso = Math.hypot((k[11].x + k[12].x - k[23].x - k[24].x) / 2, (k[11].y + k[12].y - k[23].y - k[24].y) / 2);
+      if (torso < 5) continue;
+      s.push({ t: f.t, v, x: (w.reduce((a, i) => a + k[i].x, 0) / w.length - cx) / torso, y: (w.reduce((a, i) => a + k[i].y, 0) / w.length - cy) / torso });
+    }
+    const coverage = samples.length ? s.length / samples.length : 0;
+    let travel = 0, speed = 0, maxGap = 0;
+    for (let i = 0; i < s.length; i++) {
+      for (let j = i + 1; j < s.length; j++) travel = Math.max(travel, Math.hypot(s[j].x - s[i].x, s[j].y - s[i].y));
+      if (i) {
+        const dt = s[i].t - s[i - 1].t;
+        maxGap = Math.max(maxGap, dt);
+        if (dt > 0) speed = Math.max(speed, Math.hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y) / dt);
+      }
+    }
+    let state = 'uncertain';
+    if (s.length >= 5 && travel >= o.swingTravel && speed >= o.swingSpeed) state = 'swing';
+    else if (s.length >= 5 && coverage >= 0.8 && maxGap <= 0.15 && travel <= o.stillTravel && speed <= o.stillSpeed) state = 'none';
+    const vis = s.length ? s.reduce((a, b) => a + b.v, 0) / s.length : 0;
+    return { state, travel, speed, coverage, conf: state === 'uncertain' ? 0 : vis * (state === 'none' ? coverage : Math.max(coverage, 0.7)) };
+  }
+
+  /* ---------- 신뢰도와 최종 판정 ---------- */
+  const geo = a => a.some(v => !(v > 0)) ? 0 : Math.exp(a.reduce((s, v) => s + Math.log(Math.min(v, 1)), 0) / a.length);
+  function locationConfidence(d) {
+    if (!d.crossing || !d.zone || !d.catchInfo || d.location.state === 'uncertain') return 0;
+    const c = d.crossing;
+    return geo([
+      d.ballScore, d.continuity, Math.min(1, c.n / 8), d.catchInfo.conf, d.catchInfo.mittConf, d.zone.conf,
+      clamp(0.5 + Math.abs(d.location.margin) / (4 * c.sigma), 0, 1)
+    ]);
+  }
+  function judge(d) {
+    const th = d.threshold == null ? 0.6 : d.threshold;
+    const res = (verdict, conf, reason) => ({ verdict, confidence: conf, reason });
+    if (!(d.cameraConf > 0)) return res('REVIEW', 0, '카메라 미보정 또는 설치 위치 변경');
+    const swing = d.swing.state, sc = d.swing.conf * d.cameraConf;
+    if (swing === 'swing') return sc >= th ? res('STRIKE', sc, '스윙 확인') : res('REVIEW', sc, '스윙 신뢰도 부족');
+    const lc = locationConfidence(d) * d.cameraConf, loc = d.location.state;
+    if (swing === 'uncertain') return res('REVIEW', 0, '스윙 여부 불확실');
+    if (loc === 'uncertain') return res('REVIEW', 0, '공의 통과 위치 불확실');
+    const conf = Math.min(lc, sc);
+    if (conf < th) return res('REVIEW', conf, '신뢰도가 기준보다 낮음');
+    return loc === 'in' ? res('STRIKE', conf, '존 통과 추정') : res('BALL', conf, '존 벗어남, 스윙 없음');
+  }
+
+  /* ---------- 카메라 이동 감지: 밝기 평균을 뺀 격자 비교 ---------- */
+  function signature(gray, w, h, exclude) {
+    const gx = 32, gy = 18, out = [];
+    for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+      const x = ((i + 0.5) * w / gx) | 0, y = ((j + 0.5) * h / gy) | 0;
+      if (exclude.some(r => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)) { out.push(null); continue; }
+      let s = 0, n = 0;
+      for (let b = -4; b <= 4; b += 2) for (let a = -4; a <= 4; a += 2) {
+        const px = clamp(x + a, 0, w - 1), py = clamp(y + b, 0, h - 1); s += gray[py * w + px]; n++;
+      }
+      out.push(s / n);
+    }
+    return out;
+  }
+  /* 0(동일) ~ 약 1.4(무관). 비교할 질감이 부족하면 null */
+  function signatureDiff(a, b) {
+    const idx = a.map((v, i) => v != null && b[i] != null ? i : -1).filter(i => i >= 0);
+    if (idx.length < 50) return null;
+    const stats = (s, ids) => {
+      const m = ids.reduce((t, i) => t + s[i], 0) / ids.length;
+      return { m, d: Math.sqrt(ids.reduce((t, i) => t + (s[i] - m) ** 2, 0) / ids.length) };
+    };
+    /* 앞의 투수처럼 일부만 가리는 움직임에 속지 않도록 가장 어긋난 25% 칸은 빼고 다시 비교 */
+    let use = idx, corr = 0;
+    for (let pass = 0; pass < 3; pass++) {
+      const p = stats(a, use), q = stats(b, use);
+      if (p.d < 4 || q.d < 4) return null;
+      corr = use.reduce((t, i) => t + (a[i] - p.m) * (b[i] - q.m), 0) / (use.length * p.d * q.d);
+      const err = i => Math.abs((a[i] - p.m) / p.d - (b[i] - q.m) / q.d);
+      use = idx.slice().sort((m, n) => err(m) - err(n)).slice(0, Math.ceil(idx.length * 0.75));
+    }
+    return Math.sqrt(Math.max(0, 1 - corr));
+  }
+
+  /* 같은 화면이 반복된 프레임(30fps 영상, 화면 녹화)은 차분을 망치므로 걸러냄 */
+  function isDuplicate(a, b) {
+    let n = 0;
+    for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 10 && ++n >= 40) return false;
+    return true;
+  }
+
+  const api = { isDuplicate, detectBlobs, fitTrack, Tracker, buildZone, profileFromZone, estimateCrossing, classifyLocation, detectCatch, analyzeSwing, locationConfidence, judge, signature, signatureDiff, DEFAULT_PROFILE };
+  if (typeof module !== 'undefined') module.exports = api; else root.ABS = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* 같은 자리에서 반복되는 움직임(벽 무늬, 그물, 나뭇잎)을 걸러냄 */
+class NoiseMap {
+  constructor(w, h) { this.cw = Math.ceil(w / 8); this.v = new Float32Array(this.cw * Math.ceil(h / 8)); }
+  filter(cands) {
+    for (let i = 0; i < this.v.length; i++) this.v[i] *= 0.97;
+    return cands.filter(c => {
+      const i = ((c.y / 8) | 0) * this.cw + ((c.x / 8) | 0), ok = this.v[i] < 4;
+      this.v[i] = Math.min(12, this.v[i] + 1);
+      return ok;
+    });
+  }
+}
+if (typeof module !== 'undefined') module.exports = NoiseMap;
+</script>
+<script>/* 픽셀별 배경 학습: 평소 밝기(m)와 평소 흔들리는 폭(d). 원래 깜빡이는 벽·나뭇잎은 d가 커서 제외 */
+class Background {
+  constructor(n, learn) { this.m = new Float32Array(n); this.d = new Float32Array(n); this.learn = learn; this.n = 0; }
+  get ready() { return this.n >= this.learn; }
+  update(g) {
+    const m = this.m, d = this.d, first = this.n === 0, learning = !this.ready, a = learning ? Math.max(.04, 1 / (this.n + 1)) : .02;
+    for (let i = 0; i < g.length; i++) {
+      if (first) { m[i] = g[i]; continue; }
+      const e = g[i] - m[i], v = e < 0 ? -e : e;
+      /* 폭은 빨리 커지고 천천히 줄어듦. 공이 한 번 지나가는 정도로는 크게 남지 않음 */
+      d[i] += (v - d[i]) * (v > d[i] ? (learning ? .4 : .12) : .006);
+      m[i] += a * e;
+    }
+    this.n++;
+  }
+  /* 이 후보가 평소에 없던 밝기인가 */
+  isNew(g, w, p) { const i = Math.round(p.y) * w + Math.round(p.x); return g[i] - this.m[i] > this.d[i] * 1.1 + 8; }
+}
+if (typeof module !== 'undefined') module.exports = Background; else window.Background = Background;
+</script>
+<script>/* 공 궤적 인식 엔진: 앱과 시뮬레이션이 같은 코드를 사용 */
+(function (root) {
+'use strict';
+const SENS = { auto: [12, 90], high: [9, 70], low: [20, 135] };
+const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+
+function createEngine(ABS, NoiseMap, o) {
+  const BG = typeof Background !== 'undefined' ? Background : require('./background.js');
+  const { W, H, zone, start } = o, m = Math.min(W, H);
+  const clip = r => { const x = Math.max(0, Math.floor(r.x)), y = Math.max(0, Math.floor(r.y)); return { x, y, w: Math.min(W, Math.ceil(r.x + r.w)) - x, h: Math.min(H, Math.ceil(r.y + r.h)) - y }; };
+  const end = clip({ x: zone.x - zone.w * .8, y: zone.y - zone.h * .8, w: zone.w * 2.6, h: zone.h * 2.6 });
+  const x = Math.min(start.x, end.x) - 12, y = Math.min(start.y, end.y) - 12;
+  /* 이 영역만 읽어서 처리하므로 전체 화면보다 훨씬 가벼움 */
+  const roi = clip({ x, y, w: Math.max(start.x + start.w, end.x + end.w) + 12 - x, h: Math.max(start.y + start.h, end.y + end.h) + 12 - y });
+  const local = r => ({ x: r.x - roi.x, y: r.y - roi.y, w: r.w, h: r.h });
+  const zc = { x: zone.x + zone.w / 2 - roi.x, y: zone.y + zone.h / 2 - roi.y };
+  const zoneNear = local({ x: zone.x - zone.w * .35, y: zone.y - zone.h * .35, w: zone.w * 1.7, h: zone.h * 1.7 });
+  const dz = p => Math.hypot(p.x - zc.x, p.y - zc.y);
+
+  class PitchTracker extends ABS.Tracker {
+    isPitch(p) {
+      if (!super.isPitch(p)) return false;
+      const a = p[0], b = p[p.length - 1];
+      /* 존 쪽으로 충분히 다가가야 투구 */
+      if (!(inside(b, zoneNear) || dz(b) < dz(a) * .55)) return false;
+      if (dz(a) - dz(b) < Math.min(m * .07, dz(a) * .5)) return false;
+      /* 멀어지는 공은 커지지 않고, 이동 간격이 갑자기 튀지 않음 */
+      const k = Math.max(2, p.length / 3 | 0);
+      if (med(p.slice(-k).map(q => q.r)) > med(p.slice(0, k).map(q => q.r)) * 1.3 + .4) return false;
+      const v = p.slice(1).map((q, i) => Math.hypot(q.x - p[i].x, q.y - p[i].y) / Math.max(1e-3, q.t - p[i].t));
+      return Math.max(...v) <= med(v) * 3.5 + m * .3;
+    }
+    /* 조건을 만족할 수 없는 궤적은 계산하지 않음 (성능) */
+    extract(p) {
+      if (p.length < this.o.minPts || !p.some(q => inside(q, this.o.end))) return null;
+      return super.extract(p);
+    }
+    /* 실시간 선: 3점부터 바로 표시 */
+    best() {
+      return this.tracks.filter(({ pts: p, miss }) => {
+        if (p.length < 3 || miss > 2) return false;
+        let path = 0;
+        for (let i = 1; i < p.length; i++) path += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+        const a = p[0], b = p[p.length - 1], net = Math.hypot(b.x - a.x, b.y - a.y);
+        if (net < 7 || net / path < .9 || dz(a) - dz(b) < net * .5) return false;
+        const f = ABS.fitTrack(p);
+        return p.length < 4 || (!!f && f.rms <= 3);
+      }).sort((a, b) => b.pts.length - a.pts.length)[0] || null;
+    }
+  }
+  /* 공은 주변보다 밝은 점. 흔들릴 때 생기는 경계선 조각은 한쪽이 밝아 제외됨 */
+  const RING = [[1, 0], [.7, .7], [0, 1], [-.7, .7], [-1, 0], [-.7, -.7], [0, -1], [.7, -.7]];
+  function isSpot(g, w, h, p) {
+    const c = g[Math.round(p.y) * w + Math.round(p.x)], R = p.r * 2 + 2.5;
+    let darker = 0;
+    for (const [u, v] of RING) {
+      const x = Math.max(0, Math.min(w - 1, Math.round(p.x + u * R))), y = Math.max(0, Math.min(h - 1, Math.round(p.y + v * R)));
+      if (c - g[y * w + x] >= (c > 200 ? 4 : 10)) darker++;
+    }
+    return darker >= 6;
+  }
+  let tracker, noise, buf = [], pool = [];
+  function reset() {
+    tracker = new PitchTracker({ gate: 30, startGate: 70, maxMiss: 4, minPts: o.minPts || 8, minTravel: m * .07, maxRms: o.maxRms || 2.6, minSpeed: m * .12, start: local(start), end: local(end) });
+    noise = new NoiseMap(roi.w, roi.h); buf = [];
+  }
+  let bg = new BG(roi.w * roi.h, o.learn == null ? 45 : o.learn);
+  reset();
+  const global = p => p && p.map(q => Object.assign({}, q, { x: q.x + roi.x, y: q.y + roi.y }));
+  return {
+    roi, end, reset,
+    relearn() { bg = new BG(roi.w * roi.h, bg.learn); reset(); },
+    /* 재사용 버퍼 (프레임마다 새로 만들지 않음) */
+    buffer() { return pool.pop() || new Uint8Array(roi.w * roi.h); },
+    push(g, t, sens) {
+      const none = { live: null, done: null };
+      if (buf.length) {
+        const last = buf[buf.length - 1];
+        if (t <= last.t || t - last.t > .5) reset();
+        else if (o.dedupe && ABS.isDuplicate(g, last.g)) { pool.push(g); return null; } /* 반복 프레임은 녹화 파일에만 있음 */
+      }
+      buf.push({ t, g }); if (buf.length > 3) pool.push(buf.shift().g);
+      if (buf.length < 3) return bg.ready ? none : { live: null, done: null, learning: true };
+      const [a, b, c] = buf;
+      /* 학습 중에는 인식하지 않음 */
+      if (!bg.ready) { bg.update(b.g); return { live: null, done: null, learning: true }; }
+      let n = 0, total = 0;
+      for (let i = 0; i < g.length; i += 7) { total++; if (Math.abs(b.g[i] - a.g[i]) > 25) n++; }
+      if (n / total > .35) { bg.update(b.g); return none; } /* 화면 전체 흔들림 */
+      const [diff, minBright] = SENS[sens] || SENS.auto, w = roi.w, h = roi.h;
+      const found = ABS.detectBlobs(a.g, b.g, c.g, w, h, { roi: { x: 0, y: 0, w, h }, diff, minBright, minArea: 3, maxArea: 400, clutter: o.clutter !== false });
+      const done = tracker.update(noise.filter(found.filter(p => isSpot(b.g, w, h, p) && bg.isNew(b.g, w, p))), b.t), live = tracker.best();
+      bg.update(b.g);
+      return { live: global(live && live.pts), done: global(done) };
+    },
+    flush() { return global(tracker.flush()); }
+  };
+}
+const api = { createEngine, SENS };
+if (typeof module !== 'undefined') module.exports = api; else root.ENG = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id), video = $('video'), view = $('view'), ctx = view.getContext('2d');
+const work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
+const say = t => { $('msg').textContent = t; };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 */ } };
+/* 상자는 화면 비율(0~1)로 저장 */
+const boxes = load('lite.boxes', { zone: { x: .43, y: .45, w: .14, h: .16 }, start: { x: .35, y: .22, w: .3, h: .18 } });
+let W = 360, H = 480, source = null, stream = null, loopId = 0, learning = false, engine = null, live = null, locked = null, editing = false, drag = null;
+
+const px = b => ({ x: b.x * W, y: b.y * H, w: b.w * W, h: b.h * H });
+const clip = r => { const x = Math.max(0, r.x), y = Math.max(0, r.y); return { x, y, w: Math.min(W, r.x + r.w) - x, h: Math.min(H, r.y + r.h) - y }; };
+function reset() {
+  engine = ENG.createEngine(ABS, NoiseMap, { W, H, zone: px(boxes.zone), start: px(boxes.start), dedupe: source === 'file', learn: source === 'file' ? 8 : 60 });
+  work.width = engine.roi.w; work.height = engine.roi.h; live = null;
+}
+
+/* 다음 투구로 넘어갈 때는 학습한 배경을 유지 */
+const nextPitch = () => engine.reset();
+$('relearn').onclick = () => { if (!source) return; endReplay(); locked = null; live = null; learning = false; engine.relearn(); $('next').disabled = source !== 'file'; };
+
+/* ---------- 입력 ---------- */
+function release() {
+  rep = null;
+  loopId++;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; video.srcObject = null;
+  if (video.getAttribute('src')) { URL.revokeObjectURL(video.src); video.removeAttribute('src'); video.load(); }
+  source = null;
+}
+function size() {
+  rep = null;
+  const k = 640 / Math.max(video.videoWidth, video.videoHeight);
+  W = Math.round(video.videoWidth * k); H = Math.round(video.videoHeight * k);
+  view.width = W; view.height = H;
+  locked = null; $('next').disabled = true; reset();
+}
+async function camera() {
+  if (!navigator.mediaDevices) return say('이 환경에서는 카메라를 쓸 수 없습니다. https 주소를 Safari나 Chrome에서 여세요.');
+  release();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } } });
+    video.srcObject = stream; await video.play();
+  } catch (e) { return say('카메라 연결 실패: ' + e.name + '. 카메라 켜기를 다시 누르세요.'); }
+  source = 'camera'; keep('lite.cam', true); size(); run(); wake();
+  say('공을 던지면 궤적이 표시됩니다. 존 위치는 "위치 조정"으로 맞추세요.');
+}
+async function wake() { try { await navigator.wakeLock.request('screen'); } catch (e) { /* 지원하지 않는 기기 */ } }
+$('cam').onclick = camera;
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  release(); video.src = URL.createObjectURL(f); e.target.value = '';
+  try { await new Promise((ok, no) => { video.onloadeddata = ok; video.onerror = no; video.load(); }); } catch (x) { return say('열 수 없는 영상입니다.'); }
+  source = 'file'; size(); run(); video.loop = false; video.playbackRate = .5; await video.play();
+  say('영상 분석 중. 위치를 바꾼 뒤 "다음 투구"를 누르면 처음부터 다시 재생합니다.'); $('next').disabled = false;
+};
+video.onended = () => { if (source === 'file' && !locked) { const p = engine.flush(); if (p) finish(p); else say('궤적을 찾지 못했습니다. 위치 조정 후 "다음 투구"로 다시 재생하세요.'); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && source === 'camera') { const t = stream.getVideoTracks()[0]; if (t.readyState === 'ended') camera(); else { video.play(); wake(); } } });
+addEventListener('resize', () => { if (source && video.videoWidth && (video.videoWidth > video.videoHeight) !== (W > H)) size(); });
+video.addEventListener('resize', () => { if (source && video.videoWidth && (video.videoWidth > video.videoHeight) !== (W > H)) size(); });
+
+/* ---------- 프레임 처리: 필요한 영역만 읽고 버퍼를 재사용 ---------- */
+function run() {
+  const id = ++loopId, rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  let prev = -1;
+  const step = (now, meta) => {
+    if (id !== loopId) return;
+    const t = source === 'file' ? (meta ? meta.mediaTime : video.currentTime) : (rvfc ? now / 1000 : video.currentTime);
+    if (video.readyState >= 2 && t !== prev) { prev = t; frame(t); }
+    next();
+  };
+  const next = () => rvfc ? video.requestVideoFrameCallback(step) : requestAnimationFrame(n => step(n));
+  next();
+}
+function frame(t) {
+  if (rep) return;
+  if (!editing && !locked && !document.hidden) detect(t);
+  if (!$('log').classList.contains('on')) paint();
+}
+function detect(t) {
+  const r = engine.roi, k = video.videoWidth / W;
+  wctx.drawImage(video, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, r.w, r.h);
+  const d = wctx.getImageData(0, 0, r.w, r.h).data, g = engine.buffer();
+  for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+  const out = engine.push(g, t, $('sens').value);
+  if (!out) return;
+  live = out.live;
+  if (out.learning !== learning) { learning = !!out.learning; say(learning ? '배경 학습 중입니다. 잠시 공을 던지지 마세요.' : '준비 완료. 공을 던지세요.'); }
+  if (out.done) finish(out.done);
+}
+
+/* ---------- 그리기 ---------- */
+function trail(points) {
+  ctx.lineJoin = ctx.lineCap = 'round';
+  for (const [color, width] of [['rgba(0,0,0,.6)', 7], ['#ffe83b', 3]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff'; points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); });
+  const e = points[points.length - 1]; ctx.strokeStyle = '#ff3d3d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 8, 0, 7); ctx.stroke();
+}
+function rect(r, color, label, handle, dash) {
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash || []); ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.setLineDash([]);
+  if (label) { ctx.font = '13px sans-serif'; ctx.fillText(label, r.x + 2, r.y - 4); }
+  if (handle) { ctx.beginPath(); ctx.arc(r.x + r.w, r.y + r.h, 9, 0, 7); ctx.fill(); }
+}
+function zoneGraphic(z) {
+  ctx.fillStyle = 'rgba(20,60,130,.22)'; ctx.fillRect(z.x, z.y, z.w, z.h);
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (const k of [1 / 3, 2 / 3]) { ctx.moveTo(z.x + z.w * k, z.y); ctx.lineTo(z.x + z.w * k, z.y + z.h); ctx.moveTo(z.x, z.y + z.h * k); ctx.lineTo(z.x + z.w, z.y + z.h * k); }
+  ctx.stroke(); rect(z, '#fff', editing ? '스트라이크존' : '', editing);
+  const c = Math.min(z.w, z.h) * .22; ctx.strokeStyle = '#33d6c8'; ctx.lineWidth = 4; ctx.beginPath();
+  for (const [x, y, u, v] of [[z.x, z.y, 1, 1], [z.x + z.w, z.y, -1, 1], [z.x, z.y + z.h, 1, -1], [z.x + z.w, z.y + z.h, -1, -1]]) { ctx.moveTo(x + u * c, y); ctx.lineTo(x, y); ctx.lineTo(x, y + v * c); }
+  ctx.stroke();
+}
+/* 정면에서 본 존 패널: 존 기준 상대 위치로 최근 투구의 끝점을 표시 */
+let recent = [], total = 0;
+function chart() {
+  const c = $('chart').getContext('2d'), z = { x: 75, y: 75, w: 150, h: 190 };
+  c.fillStyle = '#0a1120'; c.fillRect(0, 0, 300, 340);
+  c.fillStyle = '#15294d'; c.fillRect(z.x, z.y, z.w, z.h);
+  c.strokeStyle = '#38507e'; c.lineWidth = 2; c.beginPath();
+  for (const k of [1 / 3, 2 / 3]) { c.moveTo(z.x + z.w * k, z.y); c.lineTo(z.x + z.w * k, z.y + z.h); c.moveTo(z.x, z.y + z.h * k); c.lineTo(z.x + z.w, z.y + z.h * k); }
+  c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeRect(z.x, z.y, z.w, z.h);
+  c.fillStyle = '#26385c'; c.beginPath(); [[85, 300], [215, 300], [215, 314], [150, 334], [85, 314]].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.fill();
+  recent.forEach((r, i) => {
+    const e = r.trail[r.trail.length - 1], b = r.zone, last = i === recent.length - 1;
+    const x = Math.max(14, Math.min(286, z.x + (e.x / r.W - b.x) / b.w * z.w)), y = Math.max(14, Math.min(290, z.y + (e.y / r.H - b.y) / b.h * z.h));
+    c.globalAlpha = last ? 1 : .55; c.fillStyle = last ? '#ffe14a' : '#9fb4da'; c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill();
+    c.fillStyle = '#08101f'; c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(r.no, x, y);
+  });
+  c.globalAlpha = 1; $('count').textContent = total + '구'; $('replay').disabled = $('delLast').disabled = !recent.length;
+}
+
+/* ---------- 리플레이: 저장한 배경 사진 위에 궤적을 천천히 다시 그림 (영상 녹화가 아님) ---------- */
+let rep = null;
+function replay(r) {
+  const im = new Image(), me = rep = { r };
+  if (source === 'file') video.pause();
+  locked = live = null; $('next').disabled = false; $('state').textContent = 'REPLAY'; $('state').className = 'rep';
+  im.onload = () => {
+    if (rep !== me) return;
+    view.width = r.W; view.height = r.H;
+    const p = r.trail, t0 = p[0].t, dur = p[p.length - 1].t - t0; let begin = null;
+    const step = now => {
+      if (rep !== me) return;
+      if (begin == null) begin = now;
+      const t = t0 + Math.max(0, ((now - begin) / 1000 - .4) * .35), shown = p.filter(q => q.t <= t), a = shown[shown.length - 1] || p[0], b = p[shown.length];
+      if (b && shown.length) { const k = (t - a.t) / (b.t - a.t); shown.push({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }); }
+      ctx.drawImage(im, 0, 0, r.W, r.H); zoneGraphic({ x: r.zone.x * r.W, y: r.zone.y * r.H, w: r.zone.w * r.W, h: r.zone.h * r.H });
+      trail(shown.length ? shown : [p[0]]);
+      ctx.fillStyle = '#33d6c8'; ctx.font = 'bold italic 18px sans-serif'; ctx.fillText('REPLAY ' + r.no + '구', 12, 26);
+      if (t - t0 > dur + .6) begin = now; /* 닫을 때까지 반복 */
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  im.src = r.img;
+  say('리플레이 중입니다. "다음 투구"를 누르면 돌아갑니다.'); view.scrollIntoView({ block: 'nearest' });
+}
+function endReplay() {
+  if (!rep) return;
+  rep = null; view.width = W; view.height = H;
+}
+$('replay').onclick = () => { if (recent.length) replay(recent[recent.length - 1]); };
+
+function paint() {
+  ctx.drawImage(video, 0, 0, W, H);
+  const z = px(boxes.zone);
+  zoneGraphic(z);
+  rect(px(boxes.start), editing ? '#c9a4ff' : 'rgba(201,164,255,.6)', editing ? '공 놓는 곳' : '', editing, [6, 5]);
+  if (editing) rect(engine.end, '#6fd3ff', '공 도착 범위', false, [3, 4]);
+  if (locked) trail(locked); else if (live) trail(live);
+}
+
+/* ---------- 위치 조정: 상자를 끌어 이동, 오른쪽 아래 원을 끌어 크기 변경 ---------- */
+$('edit').onclick = () => {
+  endReplay();
+  editing = !editing; view.classList.toggle('edit', editing); $('edit').textContent = editing ? '조정 완료' : '위치 조정';
+  if (!editing) { keep('lite.boxes', boxes); locked = null; reset(); say('위치를 저장했습니다.'); } else say('상자를 끌어 옮기고, 오른쪽 아래 원을 끌어 크기를 바꾸세요.');
+  if (source) paint();
+};
+const at = e => { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, s: r.width }; };
+view.onpointerdown = e => {
+  if (!editing) return;
+  const p = at(e), near = b => Math.hypot((p.x - b.x - b.w) * p.s, (p.y - b.y - b.h) * p.s * H / W) < 30, hit = b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+  const list = [boxes.zone, boxes.start];
+  let b = list.find(near); const size_ = !!b; b = b || list.find(hit);
+  if (b) { drag = { b, size: size_, p, o: Object.assign({}, b) }; view.setPointerCapture(e.pointerId); }
+};
+view.onpointermove = e => {
+  if (!drag) return;
+  const p = at(e), { b, o } = drag, dx = p.x - drag.p.x, dy = p.y - drag.p.y, lim = (v, a, z) => Math.max(a, Math.min(z, v));
+  if (drag.size) { b.w = lim(o.w + dx, .04, 1 - o.x); b.h = lim(o.h + dy, .04, 1 - o.y); }
+  else { b.x = lim(o.x + dx, 0, 1 - o.w); b.y = lim(o.y + dy, 0, 1 - o.h); }
+  if (source) paint();
+};
+view.onpointerup = view.onpointercancel = () => { if (drag) { keep('lite.boxes', boxes); reset(); paint(); } drag = null; };
+
+/* ---------- 투구 완료, 다음 투구, 기록 ---------- */
+let dbp, memory = [];
+const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('lite', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+async function tx(mode, fn) { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('p', mode), q = fn(t.objectStore('p')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); }
+async function finish(points) {
+  locked = points; live = null; paint(); $('next').disabled = false;
+  say('투구 궤적 표시 중. "다음 투구"를 누르면 지웁니다.');
+  const clean = document.createElement('canvas'); clean.width = W; clean.height = H; clean.getContext('2d').drawImage(video, 0, 0, W, H);
+  const rec = { id: Date.now(), no: ++total, W, H, zone: Object.assign({}, boxes.zone), trail: points.map(p => ({ x: p.x, y: p.y, t: p.t, r: p.r })), img: clean.toDataURL('image/jpeg', .65) };
+  recent.push(rec); recent = recent.slice(-10); chart();
+  try {
+    await tx('readwrite', s => s.put(rec));
+    const ids = await tx('readonly', s => s.getAllKeys());
+    if (ids.length > 100) await tx('readwrite', s => { ids.slice(0, ids.length - 100).forEach(i => s.delete(i)); });
+  } catch (e) { memory.push(rec); memory = memory.slice(-30); say('이 브라우저에는 저장할 수 없어, 페이지를 닫으면 기록이 사라집니다.'); }
+}
+$('next').onclick = async () => {
+  endReplay();
+  locked = null; $('next').disabled = true; live = null; nextPitch(); say('다음 투구를 기다립니다.');
+  if (source === 'file') { video.currentTime = 0; await video.play(); $('next').disabled = false; }
+};
+async function history_() {
+  let all = [];
+  try { all = await tx('readonly', s => s.getAll()); } catch (e) { /* 메모리 기록만 표시 */ }
+  all = all.concat(memory).sort((a, b) => a.id - b.id);
+  $('list').textContent = all.length ? '' : '저장된 투구가 없습니다.';
+  all.map((r, i) => [r, r.no || i + 1]).reverse().forEach(([r, n]) => {
+    const f = document.createElement('figure'), im = new Image(), c = document.createElement('figcaption');
+    im.src = r.img; im.alt = n + '번째 투구 궤적'; c.textContent = n + '구 · ' + new Date(r.id).toLocaleString('ko-KR');
+    f.append(im, c);
+    if (r.trail) {
+      /* 목록의 사진에도 궤적을 표시, 누르면 리플레이 */
+      const raw = new Image(); raw.onload = () => { const k = document.createElement('canvas'); k.width = r.W; k.height = r.H; const g = k.getContext('2d'); g.drawImage(raw, 0, 0); g.strokeStyle = '#ffe83b'; g.lineWidth = 4; g.beginPath(); r.trail.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(r.zone.x * r.W, r.zone.y * r.H, r.zone.w * r.W, r.zone.h * r.H); im.src = k.toDataURL('image/jpeg', .7); }; raw.src = r.img;
+      c.textContent += ' · ▶ 리플레이'; f.onclick = () => { $('log').classList.remove('on'); replay(r); };
+    } else f.onclick = () => f.classList.toggle('big');
+    const x = document.createElement('button'); x.className = 'del'; x.textContent = '🗑 지우기';
+    x.onclick = async e => { e.stopPropagation(); if (confirm(n + '번째 투구를 지울까요?') && await remove(r.id)) history_(); };
+    f.append(x); $('list').append(f);
+  });
+}
+/* 한 투구 삭제 후 존 패널을 남은 기록으로 다시 채움 */
+async function remove(id) {
+  let all = [];
+  try { await tx('readwrite', s => s.delete(id)); all = await tx('readonly', s => s.getAll()); }
+  catch (e) { if (!memory.some(r => r.id === id)) { say('지우지 못했습니다. 다시 시도하세요.'); return false; } }
+  memory = memory.filter(r => r.id !== id);
+  if (rep && rep.r.id === id || locked) await $('next').onclick();
+  all = all.concat(memory).sort((a, b) => a.id - b.id);
+  recent = all.filter(r => r.trail).slice(-10);
+  total = all.reduce((m, r, i) => Math.max(m, r.no || i + 1), 0);
+  chart(); $('count').textContent = all.length + '구';
+  say('투구를 지웠습니다.');
+  return true;
+}
+$('delLast').onclick = () => { const r = recent[recent.length - 1]; if (r && confirm(r.no + '번째(마지막) 투구를 지울까요?')) remove(r.id); };
+$('open').onclick = () => { $('log').classList.add('on'); history_(); };
+$('close').onclick = () => $('log').classList.remove('on');
+async function clearAllPitches() {
+  if (!confirm('저장된 모든 투구 기록을 영구적으로 지울까요?')) return;
+  memory = [];
+  try { await tx('readwrite', s => s.clear()); }
+  catch (e) { say('기록을 모두 지우지 못했습니다. 다시 시도하세요.'); return; }
+  recent = [];
+  total = 0;
+  locked = live = null;
+  endReplay();
+  chart();
+  history_();
+  say('저장된 모든 투구 기록을 지웠습니다.');
+}
+$('clear').onclick = clearAllPitches;
+$('clearAllMain').onclick = clearAllPitches;
+setInterval(() => { if (rep) return; const e = $('state'), t = !source ? '대기' : locked ? '궤적' : learning ? '학습 중' : 'LIVE'; e.textContent = t; e.className = t === 'LIVE' ? 'live' : ''; }, 300);
+chart();
+tx('readonly', s => s.getAll()).then(all => { total = all.reduce((m, r, i) => Math.max(m, r.no || i + 1), total); recent = all.filter(r => r.trail).slice(-10).concat(recent); chart(); }).catch(() => {});
+/* 새로고침되어도 전에 카메라를 썼다면 자동으로 다시 연결 */
+if (load('lite.cam', false)) camera();
+})();
+</script>
+</body>
+</html>
