@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중2-2 국어 암기장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험 전날 책상 위의 단정한 암기 노트, 군더더기 없이.
+   IDEA: 빨간 셀로판 시트로 핵심어를 가리고 외우는 그 노트.
+   PICTURE: 노트 자체가 그림 — 빨간 글씨 핵심어, 시트를 덮으면 붉은 띠로 가려짐.
+   COLOUR/TYPE: 흰 종이 + 먹색 글씨, 빨간 펜 #d62839, 형광 하늘 #2f7fd8 보조. Do Hyeon 제목, Noto Sans KR 본문.
+   LAYOUT: 상단 단원 칩·모드 탭, 아래 한 줄 노트 열(최대 860px). */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#141518);--paper:light-dark(#ffffff,#1d1f23);--ink:light-dark(#1a1b1f,#eceae6);--mute:light-dark(#6b6d74,#a3a5ab);--line:light-dark(#e6e4df,#30333a);--red:light-dark(#d62839,#ff5a6a);--redbg:light-dark(#fde3e5,#4a1d23);--blue:light-dark(#2f7fd8,#6aaaf0);--bluebg:light-dark(#e3effc,#1b2c42);--ok:light-dark(#1d8a52,#4cc487)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0 10px}
+.top h1{font-size:clamp(26px,5vw,38px)}
+.top h1 span{color:var(--red)}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{margin-top:8px}
+.tab{border:0;background:none;padding:8px 12px;min-height:42px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.sheet{margin-left:auto;border:0;border-radius:10px;padding:8px 14px;min-height:42px;font-weight:700;background:var(--redbg);color:var(--red)}
+.sheet[aria-pressed=true]{background:var(--red);color:#fff}
+</style>
+<header class="top"><div class="wrap">
+  <h1>중2-2 국어 <span>암기장</span></h1>
+  <p class="sub">미래엔 국어 2-2 (민병곤 외) · 22개정 · 1-(1) 공감하며 대화하기 · 2-(2) 복합양식 자료 활용 글쓰기 · 3단원 상황에 맞는 표현</p>
+  <div class="row" id="units" role="group" aria-label="단원 선택"></div>
+  <div class="row tabs" role="tablist">
+    <button class="tab" role="tab" id="t-note" aria-selected="true">개념 노트</button>
+    <button class="tab" role="tab" id="t-ox" aria-selected="false">OX 퀴즈</button>
+    <button class="tab" role="tab" id="t-card" aria-selected="false">문답 카드</button>
+    <button class="tab" role="tab" id="t-exam" aria-selected="false">모의 시험</button>
+    <button class="sheet" id="sheet" aria-pressed="false">빨간 시트 덮기</button>
+  </div>
+</div></header>
+
+<style>
+main{padding:22px 0 60px}
+.help{font-size:14px;color:var(--mute);margin:0 0 16px}
+.unit{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px);margin-bottom:18px}
+.unit>h2{font-size:clamp(24px,4vw,32px);margin-bottom:4px}
+.unit>h2 small{font-family:"Noto Sans KR";font-size:14px;color:var(--red);font-weight:700;display:block;margin-bottom:4px}
+.goal{font-size:14px;color:var(--mute);margin:0 0 14px}
+.sec{border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+.sec h3{font-size:21px;margin-bottom:6px}
+.sec ul{margin:0;padding-left:1.2em}
+.sec li{margin:4px 0}
+.k{color:var(--red);font-weight:700;border-radius:4px;padding:0 2px;transition:background .15s,color .15s}
+body.cover .k{color:transparent;background:var(--red);cursor:pointer;user-select:none}
+body.cover .k.show{color:var(--red);background:var(--redbg)}
+.box{background:var(--bluebg);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:15px}
+.box b{color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-weight:700}}
+</style>
+<main class="wrap">
+  <section id="v-note">
+    <p class="help">빨간 글씨가 시험 핵심어예요. ‘빨간 시트 덮기’를 누르면 가려지고, 가려진 칸을 누르면 하나씩 확인할 수 있어요.</p>
+    <div id="notes"></div>
+  </section>
+
+<style>
+.score{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.score b{font-family:"Do Hyeon";font-size:40px;color:var(--red);line-height:1}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.q .u{font-size:13px;color:var(--mute)}
+.q p{margin:2px 0 10px}
+.ob{width:56px;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;font-weight:700;margin-right:6px}
+.q.done .ob{pointer-events:none;opacity:.55}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--red)}
+.ex{display:none;margin-top:10px;font-size:15px}
+.q.done .ex{display:block}
+.ex b{font-weight:700}.q.right .ex b{color:var(--ok)}.q.wrong .ex b{color:var(--red)}
+.act{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
+.act.alt{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+</style>
+  <section id="v-ox" hidden>
+    <div class="score"><b id="oxs">0 / 0</b><span id="oxm" class="help" style="margin:0">맞으면 O, 틀리면 X를 골라 보세요.</span>
+      <span class="row" style="margin-left:auto"><button class="act alt" id="oxwrong">틀린 문제만</button><button class="act" id="oxre">섞어서 다시</button></span></div>
+    <div id="oxlist"></div>
+  </section>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);min-height:300px;display:flex;flex-direction:column;gap:14px}
+.card .u{font-size:13px;color:var(--mute)}
+.card .qq{font-size:clamp(19px,3vw,23px);font-weight:700;line-height:1.5}
+.card .aa{display:none;background:var(--redbg);border-radius:12px;padding:14px 16px;color:var(--ink);white-space:pre-line}
+.card.open .aa{display:block}
+.card .row{margin-top:auto}
+.prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:0 0 12px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .25s}
+textarea{width:100%;min-height:96px;font:16px/1.55 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+textarea:focus{outline:3px solid var(--bluebg);border-color:var(--blue)}
+textarea:disabled{opacity:.8}
+.fb{display:none;font-size:15px}
+.fb.on{display:block}
+.fb .v{font-family:"Do Hyeon";font-size:24px;margin-right:6px}
+.fb .v.ok{color:var(--ok)}.fb .v.half{color:var(--blue)}.fb .v.no{color:var(--red)}
+.kw{display:inline-block;border-radius:999px;padding:1px 10px;margin:3px 3px 0 0;font-size:14px;font-weight:700}
+.kw.hit{background:light-dark(#dff3e8,#173826);color:var(--ok)}.kw.miss{background:var(--redbg);color:var(--red)}
+.link{border:0;background:none;color:var(--blue);text-decoration:underline;padding:4px;font-size:14px}
+</style>
+  <section id="v-card" hidden>
+    <div class="score"><b id="cs">1 / 1</b><span class="help" style="margin:0" id="cm">답을 입력하고 ‘채점하기’를 누르세요. (Ctrl+Enter로도 채점)</span></div>
+    <div class="prog"><i id="cp"></i></div>
+    <div class="card" id="card">
+      <div class="u" id="cu"></div>
+      <div class="qq" id="cq"></div>
+      <textarea id="cin" placeholder="여기에 답을 써 보세요" aria-label="내 답"></textarea>
+      <div class="fb" id="cfb"></div>
+      <div class="aa" id="ca"></div>
+      <div class="row">
+        <button class="act alt" id="cprev">이전</button>
+        <button class="act" id="cgo">채점하기</button>
+        <button class="act alt" id="cnext">다음</button>
+        <button class="act alt" id="cshuf">섞기</button>
+        <button class="act alt" id="cwrong">틀린 카드만</button>
+      </div>
+    </div>
+    <p class="help" style="margin-top:10px" id="cst"></p>
+  </section>
+
+<style>
+.setup{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px)}
+.setup h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.setup p{margin:6px 0}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ebar{position:sticky;top:var(--toph,150px);z-index:4;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.ebar .tm{font-family:"Do Hyeon";font-size:28px;color:var(--red);font-variant-numeric:tabular-nums}
+.ebar .tm.low{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.eq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.eq .n{font-weight:700}
+.eq .tag{font-size:12px;color:var(--mute);margin-left:6px}
+.eq p.stem{margin:4px 0 10px;font-weight:500}
+.mc{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin:6px 0;min-height:44px}
+.mc[aria-pressed=true],.ob[aria-pressed=true]{border-color:var(--blue);background:var(--bluebg)}
+.mc .no{font-weight:700;flex:none}
+.eq.ok{border-color:var(--ok)}.eq.bad{border-color:var(--red)}.eq.half{border-color:var(--blue)}
+.mc.ans{border-color:var(--ok);background:light-dark(#dff3e8,#173826)}
+.mc.mine:not(.ans){border-color:var(--red);background:var(--redbg)}
+.rv{margin-top:10px;font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px;white-space:pre-line}
+.big{font-family:"Do Hyeon";font-size:clamp(56px,12vw,96px);color:var(--red);line-height:1}
+</style>
+  <section id="v-exam" hidden>
+    <div id="esetup" class="setup">
+      <h2>모의 시험</h2>
+      <p>선택형(적절한 것·적절하지 않은 것) + OX + 서술형이 섞여 나와요. 서술형은 핵심어가 들어 있는지로 채점하고, 부분 점수도 있어요.</p>
+      <p class="help" id="escope"></p>
+      <div class="opt" role="group" aria-label="문항 수">
+        <button class="chip" data-n="10" aria-pressed="false">10문항 · 12분</button>
+        <button class="chip" data-n="20" aria-pressed="true">20문항 · 25분</button>
+        <button class="chip" data-n="30" aria-pressed="false">30문항 · 35분</button>
+      </div>
+      <button class="act" id="estart">시험 시작</button>
+      <p class="help" id="ebest" style="margin-top:12px"></p>
+    </div>
+    <div id="erun" hidden>
+      <div class="ebar"><b id="emode" style="font-family:'Do Hyeon';font-size:20px"></b><span class="tm" id="etime">00:00</span><span class="help" style="margin:0" id="eprog"></span>
+        <span class="row" style="margin-left:auto"><button class="act alt" id="equit">그만두기</button><button class="act" id="esubmit">제출하기</button></span></div>
+      <div id="elist"></div>
+    </div>
+    <div id="eres" hidden>
+      <div class="setup"><div class="big" id="escore"></div><p id="esum"></p>
+        <div class="row" style="margin-top:12px"><button class="act" id="eretry">오답 다시 풀기</button><button class="act" id="esim">유사 유형 풀기</button><button class="act alt" id="ewrongonly">틀린 문제만 보기</button><button class="act alt" id="eagain">새 시험 보기</button></div></div>
+      <div id="erev" style="margin-top:14px"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const U={'1-1':'1-(1) 공감하며 대화하기','2-2':'2-(2) 복합양식 자료 활용 글쓰기','3-1':'3-(1) 피동 표현과 인용 표현','3-2':'3-(2) 갈등을 조정하는 대화'};
+const k=s=>s.replace(/\[\[(.+?)\]\]/g,'<span class="k">$1</span>');
+const L=a=>'<ul>'+a.map(x=>'<li>'+k(x)+'</li>').join('')+'</ul>';
+
+const NOTES=[
+{u:'1-1',t:'1. 공감과 이해 (1) 공감하며 대화하기',p:'교과서 10~31쪽',goal:'학습 목표: 상대의 말을 경청하고 상대의 감정과 입장에 공감하는 반응을 보이며 대화할 수 있다.',s:[
+['공감적 대화의 뜻',L(['상대의 말을 [[경청]]하고, 상대의 [[감정]]과 [[입장]]에 [[공감]]하는 반응을 보이는 대화','[[입장]]: 어떤 사람이 처한 상황이나 처지, 혹은 그 사람의 관점이나 생각','개념 미리 보기: 인형을 잃어버린 라미의 말에 달수가 “진짜 속상하겠다.”, 고개 끄덕임 → 라미의 속상함이 풀림'])],
+['부적절한 대화 태도 (지아·준서·현지 만화)',L(['준서: 지아의 말을 [[끊고]] 과학 숙제 이야기로 넘어감, 지아를 보지 않고 [[스마트폰]]만 봄 → 바꾸면: 지아와 [[눈을 마주치며]] 말한다','현지: “뭐가 그렇게 예민해.”, “너도 문제야.” → 지아의 감정을 [[판단·비난]]하고 다른 화제로 돌림 → 바꾸면: “준서 때문에 속상했구나.”','대화 태도 = 상대에게 [[어떤 말]]을 하는지 + 상대의 말을 들을 때 [[어떤 행동]](시선, 몸짓, 표정)을 하는지'])],
+['공감적 대화의 방법 4가지 (현민이)',L(['① 상대와 [[눈을 마주치며]] 대화에 [[집중]]함','② [[고개를 끄덕이고]] [[맞장구]]를 치거나 [[간단한 질문]]을 던짐 — “무슨 일이 있었길래?”','③ 상대가 한 말의 내용을 [[요약]]하거나 [[그대로 다시 말해]] 줌 — “지아 기분을 상하게 한 것 같다고?”','④ 상대가 한 말을 바탕으로 상대의 감정이나 입장을 [[재구성]]해 말해 줌 — “의도치 않게 지아를 서운하게 했다는 얘기구나. 신경 쓰이겠다.”'])],
+['공감적 대화의 효과',L(['[[원만한 대인 관계]]를 형성하고 유지하는 데 도움이 됨','듣기·말하기 활동에 [[협력적]]으로 참여하려는 태도를 지니게 됨','준서: 말을 그대로 다시 말해 주거나 정리해 주니 [[내 마음을 돌아볼]] 수 있었음'])],
+['공감적 대화를 나눌 때의 올바른 태도',L(['자신의 생각을 [[먼저]] 이야기하지 않고 상대의 말을 들어 준다','상대의 말을 [[반박]]하거나 [[판단]]하지 않고 [[포용적]] 태도로 듣는다','상대가 이야기를 많이 할 수 있도록 [[편안한 대화 분위기]]를 만든다','상대가 충분히 표현하고 이해받았다고 느낄 [[시간]]을 준다'])],
+['적용: 《느티나무 수호대》 — 김중미',L(['갈래: 청소년 소설 / 작가 대표작: 《괭이부리말 아이들》, 《모두 깜언》','춤 동아리 [[레인보 크루]]: 요한, 금란, 민용, 새봄, 도훈','새봄이 보여 준 공연: 팀 [[쿨레칸]], 무용수 에마뉘엘([[부르키나파소]] 출신), 서아프리카 전통 춤 만딩고 + 현대 무용, 공연 〈데게베〉 — 한국에서 겪은 [[차별과 인권]]이 주제','금란: 요한에게 “부르키나파소는 어디 있는 나라야?”라고 물음 → 요한: “나 한국 사람이거든.” 하며 화를 냄','요한의 배경: [[나이지리아인]] 아버지와 한국인 어머니, 한국에서 나고 자란 [[한국 국적]]','금란이 고려하지 못한 점: 요한의 [[사회·문화적 배경]] — 흑인이면 아프리카 사람이라고 [[단정]]함','요한의 문제: 감정을 [[짜증]]으로 드러냄, 금란의 의도를 헤아리지 못함 / 민용: 중간에서 갈등을 누그러뜨림'])],
+['대화할 때 유의할 점',L(['상대의 감정과 입장을 [[있는 그대로]] 이해하려고 노력해야 함','상대의 [[사회·문화적 배경]]을 고려하며 [[포용적]] 태도로 대화에 참여해야 함','성찰 일지 점검 항목: 스마트폰 보기 / 말하는 도중 [[끼어들기]] / 원하지 않는 [[조언]] / 있는 그대로 받지 않고 [[평가]] / 배경 고려 없이 반응'])],
+['우리말 배움터 어휘',L(['[[경청]]: 귀를 기울여 들음','[[대화]]: 마주 대하여 이야기를 주고받음','[[포용]]: 남을 너그럽게 감싸 주거나 받아들임','[[감정]]: 어떤 현상이나 일에 대하여 일어나는 마음이나 느끼는 기분','[[공감]]: 남의 감정, 의견, 주장에 대하여 자기도 그렇다고 느낌'])]
+]},
+{u:'2-2',t:'2. 복합양식으로 소통하기 (2) 복합양식 자료를 활용하여 글 쓰기',p:'교과서 88~115쪽',goal:'학습 목표: 복합양식 자료를 활용하여 내용을 생성하고 글의 유형을 고려하여 내용을 조직하며 글을 쓸 수 있다. / 쓰기 과정과 전략을 점검·조정하며 글을 쓰고, 독자를 고려하여 고쳐 쓸 수 있다.',s:[
+['쓰기 과정 한눈에',L(['[[계획하기]] → [[내용 생성하고 선정하기]] → [[내용 조직하기]] → [[표현하기]] → [[고쳐쓰기]]','모든 과정에서 [[점검]](잘 쓰고 있는지 확인)과 [[조정]](어려움을 해결)을 함','개념 미리 보기: 달수가 장수에게 [[뜨개질]] 방법을 블로그로 알려 주려 함'])],
+['① 계획하기 — 쓰기 맥락 분석 (유빈이)',L(['쓰기 맥락: 글의 [[주제]], 글의 [[목적]], [[예상 독자]], 글을 실을 [[매체]]','유빈: 지역 청소년 홍보단 / 주제: [[안동]]의 대표 여행지 소개 / 목적: [[정보 전달]] / 독자: 안동 여행에 관심은 있지만 잘 모르는 [[청소년]] / 매체: [[블로그]]','매체 선택 이유: 청소년이 손쉽게 읽고 [[반응]]도 남길 수 있음'])+'<table class="stack"><thead><tr><th>예상 독자 분석</th><th>분석 결과</th><th>글쓰기 방향</th></tr></thead><tbody><tr><td>'+k('[[지식수준]]')+'</td><td>안동 지식 부족, '+k('[[한자어]]')+'에 익숙하지 않음</td><td>위치 등 기본 정보·역사·문화적 가치 알려 줌, 어려운 단어 '+k('[[쉽게 풀어서]]')+'</td></tr><tr><td>'+k('[[기대나 요구]]')+'</td><td>볼거리, 먹거리, 사진 명소에 관심</td><td>'+k('[[복합양식 자료]]')+'로 이해하기 쉽게</td></tr><tr><td>'+k('[[태도]]')+'</td><td>안동 여행에 관심 많고 긍정적</td><td>안동 여행을 '+k('[[권유]]')+'하며 마무리</td></tr></tbody></table>'],
+['② 내용 생성하고 선정하기',L(['내용 생성: [[브레인스토밍]]이나 [[마인드맵]] 활용 (유빈: 마인드맵)','자료 수집: 도서, 신문, 인터넷 등 여러 매체'])+'<div class="box"><b>자료 선정 기준 4가지</b><br>'+k('① 글의 [[주제]]와 관련 있고, 글의 [[목적]]에 맞는가?<br>② 예상 독자의 [[수준]]에 맞으며 [[흥미]]를 끄는가?<br>③ [[출처]]가 분명하고 믿을 만한가?<br>④ 선택한 [[매체]]에 적합한가?')+'</div>'+'<table class="stack"><thead><tr><th>자료</th><th>내용</th><th>판단</th></tr></thead><tbody><tr><td>자료 1</td><td>안동시 《안동 관광》 책자(하회 마을, 유네스코 세계 유산)</td><td>'+k('[[선정]] — 공공 기관 자료, 출처 믿을 만함')+'</td></tr><tr><td>자료 2</td><td>개인 블로그: 월영교가 세상에서 제일 크고 긴 다리</td><td>'+k('[[제외]] — 사실이 아님, [[신뢰]]할 수 없음')+'</td></tr><tr><td>자료 3</td><td>하회 별신굿 탈놀이 동영상</td><td>'+k('[[선정]] — 블로그에 맞고 생생함')+'</td></tr><tr><td>자료 4</td><td>안동찜닭·월영교 사진(직접 찍음)</td><td>'+k('[[선정]] — 청소년의 흥미')+'</td></tr><tr><td>자료 5</td><td>안동시 인구수 도표(2021~2023)</td><td>'+k('[[제외]] — 글의 [[주제]]와 관련 없음')+'</td></tr></tbody></table>'],
+['복합양식 자료의 유형과 특성',L(['[[표, 그래프]]: 수량 비교·변화를 보여 주기 편리, 많은 정보를 간단하게','[[사진, 그림]]: 대상의 모양이나 위치를 정확하고 사실적으로','[[동영상]]: 대상의 움직임이나 정보를 생생하게'])],
+['③ 내용 조직하기 — 개요 작성',L(['정보 전달 글: [[처음-중간-끝]] / 주장하는 글: [[서론-본론-결론]] / 정서 표현 글: [[시간의 흐름]], [[원인과 결과]], [[육하원칙]]','유빈 개요 — 처음: 안동의 [[지리적 특성]], [[역사·문화적 가치]] / 중간: [[하회 마을]](볼거리), [[안동찜닭]](먹거리), [[월영교]](사진 명소) / 끝: 여행 권유 + 더 소개할 곳','점검·조정: 중간 4 [[청송 주산지]]는 주제에서 벗어나 [[삭제]], 지리적 특성 [[그림]]과 하회 마을 전경 [[사진]] 추가'])],
+['④ 표현하기',L(['형식이나 문법에 얽매이지 않고 [[빠르게]] 써 본다','제목: 놓칠 수 없는 안동 필수 여행지 세 곳 — 내용이 잘 드러나는 [[제목]]','관심을 끌기 위해 [[질문]]으로 시작: “여러분은 ‘안동’이라는 지역을 잘 알고 있나요?”','생생한 표현: 어깨가 [[들썩들썩]], 밥을 [[쓱싹쓱싹]] (흉내 내는 말)','자연스러운 연결: 접속어 [[‘다음으로’]], ‘마지막으로’','매체 고려: 동영상·사진 배치, 밤에 찍은 월영교 사진 / 참고 자료 [[출처]]를 밝혀 신뢰성 높임'])],
+['⑤ 고쳐쓰기',L(['자기 평가: [[내용]], [[조직]], [[표현]] 차원에서 점검','내용: “안동의 인구가 늘어나면서 전통 시장이…” → 주제에서 벗어나 [[삭제]]','조직: “유네스코 세계 유산 등재” 문장 → 문단의 [[마지막]]으로 옮김','표현: [[‘해학적’]] → [[‘웃음을 유발하는’]]으로 풀어 씀 (예상 독자가 어려워하는 한자어)','친구 평가: 예상 독자와 비슷한 수준의 [[친구]]에게 공유 — 사진·동영상 아래 [[출처]] 밝히기, 국가유산 정보는 [[하이퍼링크]]로 연결','블로그·SNS 글은 빠르게 [[퍼지므로]] 여러 번 점검 / 남의 자료는 [[저작물 이용 범위]] 확인 후 출처 표시'])],
+['적용: 새로운 복합양식 자료 만들기',L(['형식: [[짧은 영상]](줄거리판 작성), [[포스터]], [[카드 뉴스]] 등','유빈: 안동 여행지 소개 [[포스터]] → 블로그에 올림 (문자 + 사진)','평가: 쓰기 맥락에 맞는가 / 형식과 특성에 맞는가 / 내용을 효과적으로 전달하는가'])],
+['우리말 배움터',L(['[[동음이의어]] ‘다리’: ① 몸의 다리 ② 물을 건너는 시설물 ③ 예전 여자들이 머리숱이 많아 보이게 덧넣던 딴머리'])]
+]},
+{u:'3-1',t:'3. 상황에 맞는 표현 (1) 피동 표현과 인용 표현',p:'교과서 122~141쪽',goal:'학습 목표: 피동 표현과 인용 표현의 의도와 효과를 분석하고 상황에 맞게 활용할 수 있다.',s:[
+['능동 표현 vs 피동 표현',L(['[[능동]] 표현(能動 능할 능, 움직일 동): 주어가 어떤 행위나 동작을 [[자신의 힘]]으로 하는 것 — 형이 모기를 잡다','[[피동]] 표현(被動 입을 피, 움직일 동): 주어가 다른 사람이나 사물에 의해 행위나 동작을 [[당하는]] 것 — 모기가 형에게 잡히다','[[능동사]]: 주어가 스스로 하는 동작 / [[피동사]]: 능동사 어간 + [[피동 접미사]]'])],
+['능동문 → 피동문 바꾸기',L(['능동문의 [[목적어]] → 피동문의 [[주어]] (모기를 → 모기가)','능동문의 [[주어]] → 피동문의 [[부사어]] (형이 → 형에게)','서술어 [[능동사]] → [[피동사]] (잡다 → 잡히다)'])],
+['피동 표현 만드는 방법 3가지',L(['① 능동사 어간 + 피동 접미사 [[-이-, -히-, -리-, -기-]] : 꺾이다·쏘이다·낚이다 / 잡히다·업히다 / 팔리다·물리다·밀리다 / 찢기다·안기다','② [[-아/-어지다]] : 끊다 → 끊어지다, 풀다 → 풀어지다','③ [[-되다]] : 사육하다 → 사육되다'])],
+['피동 표현의 사용 의도와 효과 4가지',L(['① 행위를 당한 [[대상을 강조]] — “찹쌀떡이 다 팔렸어.”','② 행위의 주체를 밝히지 않고 [[책임을 회피]] — “화분이 깨졌어요.”','③ 정보를 전달하며 [[객관적인 느낌]] — “신속한 조치가 요구됩니다.” (뉴스에 자주 쓰임)','④ 상대가 [[체면]]을 잃지 않도록 [[배려]] — “식탁이 덜 닦였어요.”','기타: 주체가 중요하지 않거나 누구나 알 때, 누군지 [[알 수 없을]] 때'])],
+['인용 표현',L(['[[인용]](引用 끌 인, 쓸 용): 다른 사람의 말이나 글을 끌어와 자신의 말이나 글에 사용한 표현','[[직접 인용]]: 그대로 끌어다 씀 — [[큰따옴표]]로 묶고 뒤에 조사 [[‘(이)라고’]]','[[간접 인용]]: 내용만 끌어다 씀 — 큰따옴표 없이 [[요약·정리]]하고 뒤에 조사 [[‘고’]]','예: 작가는 “이렇게 큰 상을 받아 정말 기쁩니다.”라고 말했다(김 기자, 직접) / 작가는 큰 상을 받아 기쁘다고 말했다(박 기자, 간접)'])],
+['직접 → 간접 인용으로 바꿀 때',L(['큰따옴표 사라짐, ‘(이)라고’ → [[‘고’]]','[[높임 표현]], [[시간 표현]], [[지시 표현]]을 상황에 맞게 바꿈','유리: “내일 경주로 여행을 가요.” → 유리는 [[오늘]] 경주로 여행을 [[간다고]] 말했어 (시간: 내일→오늘, 높임: 가요→간다)','종결 어미를 [[-다, -냐, -라, -자]]로 바꾼 뒤 ‘고’ — 보라: “여기에 언제 올 거야?” → 보라는 [[거기에]] 언제 [[올 거냐고]] 물었다','지시 표현: 이것·그것·저것, 여기·거기·저기'])],
+['인용 표현의 사용 의도와 효과, 주의할 점',L(['말과 글의 [[신뢰도]]를 높이거나 내용을 [[충실]]히 함 — 준수: 가정 의학과 교수의 말을 인용','특정인의 말을 끌어와 자신의 생각이나 입장을 [[간접적]]으로 드러냄 — 요기 베라 “끝날 때까지는 끝난 게 아니다.”','주의: 처음 말하거나 쓴 사람의 [[의도]]를 손상하지 않기, 반드시 [[출처]]를 밝히기','잘못된 예: 신○○ 작가 글의 [[앞부분만]] 인용해 원래 뜻(모두에게 사랑받기는 불가능)과 반대로 씀'])],
+['적용: 기사문 분석',L(['과일 가격 기사: 국내 과일 가격은 계속 오를 것으로 [[전망됩니다]] → 피동, 객관적 느낌','치킨 가격 기사(《한경비즈니스》): ㄱ 농업관측센터는 … 하락세가 이어지고 있다고 밝혔다 → [[간접 인용]], 사실 뒷받침','ㄴ 물가 관리 담당자는 “…낮춰야 한다.”라고 말했다 → [[직접 인용]]','기자가 ‘나는 …라고 생각한다’(가)를 ㄴ으로 고친 까닭: 자신의 생각과 비슷한 다른 사람의 말을 인용해 기사가 [[객관적]]으로 보이게 함','진로 행사 기사: ‘행사가 열렸다’ = [[강조]], ‘인기는 더 오를 것으로 예상된다’ = [[객관적 느낌]], 학생 말 직접 인용 = 내용 [[충실]]'])]
+]},
+{u:'3-2',t:'3. 상황에 맞는 표현 (2) 갈등을 조정하는 대화',p:'교과서 142~165쪽',goal:'학습 목표: 서로의 감정이나 바라는 바를 진솔하게 표현하면서 갈등을 조정할 수 있다.',s:[
+['핵심 개념',L(['서로의 [[감정]]이나 [[바라는 바]]를 [[진솔]]하게 표현하며 대화하면 [[갈등]]을 효과적으로 [[조정]]할 수 있다','[[감정]]: 사건에 대한 자신의 솔직한 마음이나 느끼는 기분','[[욕구]]: 자신이 바라는 상황이나 상대의 행동','개념 미리 보기: 곰곰이와 포니 — 수행 평가 영상 [[촬영·편집]]을 포니에게 다 맡기려다 다툼'])],
+['지호와 아빠 — 갈등의 발생',L(['상황: 일요일 아침, [[숙제]]를 마치고 쉬려던 지호에게 아빠가 더러운 방을 보고 당장 [[청소]]하라고 함','화제: [[방 청소]]','아빠 — 생각: 방이 더럽다 / 감정: 지호가 [[약속]]을 안 지켜서 속상함 / 욕구: 지호가 [[지금 당장]] 청소했으면','지호 — 생각: 별로 더럽지 않다 / 감정: 숙제로 힘든데 [[잔소리]]해서 짜증 남 / 욕구: [[조금 쉬었다가]] 청소하고 싶다','갈등 발생 까닭: 화제에 관한 [[생각]], [[감정]], [[욕구]]가 달라서'])],
+['갈등이 악화된 까닭 & 악화시키는 표현',L(['[[자신의 입장]]만 생각하는 표현 / 상대를 [[비난(공격)]]하는 표현을 사용','아빠: “동생들 보기 부끄럽지 않아?” (비난·조롱) / 지호: “아빠 때문에 주말이 더 피곤해요.” (책임 회피·공격)'])+'<table class="stack"><thead><tr><th>구분</th><th>갈등을 악화시키는 표현</th></tr></thead><tbody><tr><td>'+k('[[이기적인]] 표현')+'</td><td>'+k('자신의 [[책임을 회피]]하는 표현 · 자신만 옳다는 [[독단적]] 표현 · 기분을 [[거칠게]] 나타내는 표현')+'</td></tr><tr><td>'+k('상대를 [[공격]]하는 표현')+'</td><td>'+k('특성을 [[비난·조롱]] · 생각을 [[단정·판단]] · [[위협]]하고 원하지 않는 것을 [[강요]]')+'</td></tr></tbody></table>'],
+['갈등을 조정하는 대화 방법 (보기 ㉠~㉤)',L(['㉠ 자신의 잘못을 [[반성]]하고 [[사과]]하기 — “아빠가 심하게 말해서 미안하다.” / “버릇없게 굴어서 죄송해요.”','㉡ 자신의 생각, 감정, 욕구를 [[진솔]]하게 표현하기 — “…그런 말을 들으니 짜증이 났어요.” / “조금 화가 나더구나.”','㉢ 상대의 생각, 감정, 욕구를 [[헤아리고 존중]]하기 — “재촉해서 서운했겠구나.” / “아빠도 저 때문에 속상하셨죠?”','㉣ [[주관적 해석]]을 배제하고 [[객관적]]으로 사건 전달하기 — “지난주에도, 이번 주에도 청소를 안 했잖니.”','㉤ 상대에게 바라는 점을 [[구체적]]으로 [[요청]]하기 — “매주 토요일마다 방 청소를 했으면 좋겠어.” / “청소는 일요일에 하면 안 될까요?”','+ 갈등을 악화시키는 표현을 [[사용하지 않음]]','결과: 일주일에 한 번, [[일요일]]에 청소하기로 합의'])],
+['대화로 갈등을 조정하는 것의 효과',L(['자신의 생각, 감정, 욕구를 [[확실히 파악]]할 수 있음','상대의 생각, 감정, 욕구를 [[정확하게 이해]]할 수 있음 (서로에 관한 [[오해]]를 풂)','갈등 상황을 객관적으로 파악하여 [[사실]]을 쉽게 [[인정]]할 수 있음 ([[반감]] 대신)','의견을 [[조정]]하여 서로 원하는 것을 얻기 쉬움','상대와의 관계를 [[원만]]하게 유지할 수 있음'])],
+['바라는 점을 구체적으로 요청하는 방법',L(['[[긍정적인 언어]] 사용: “~하지 마.”(×) → “~해 줘.”(○)','[[구체적인 행동]]을 요청: “‘좋다.’라고 말해 줘.”','[[감정과 욕구]]가 드러나게 요청: “앞이 안 보일까 봐 걱정돼. 머리를 자르는 게 어떨까?”','상황을 객관적으로 정리하려면 [[주관적인 판단이나 평가]] 없이 있는 그대로의 [[사실]]만 언급'])],
+['적용: 드라마 〈하트가 빛나는 순간〉 9화',L(['빛나라: 학교 대표로 [[‘고하트’]] 프로그램에 나가려고 [[개인 방송 채널]] 구독자 수를 늘리려 함','빛나라가 [[준영]]이와 실시간 방송을 하느라 [[서우, 지혜]]와의 약속에 늦음 → 친구들이 거리를 두자고 함','서우·지혜 — 생각: 빛나라는 친구보다 [[고하트]]를 더 중요하게 여김 / 감정: 슬프고 속상함 / 욕구: 친구 관계도 중요하게 생각해 주길','빛나라 — 감정: 미안함, 멀어질까 봐 걱정 / 욕구: 구독자를 모으고 싶음 + 친구들과 [[잘 지내고]] 싶음','친구랑: 재민 “미안해. 내가 실수했어. 다음 공격은 꼭 성공할게.”가 [[적절]] / 진우 “너는 실수한 적 없어?”는 공격적 표현'])],
+['갈등 관련 속담 (우리말 배움터)',L(['[[말]]이 씨가 된다','[[돌다리]]도 두들겨 보고 건너라','하늘이 무너져도 솟아날 [[구멍]]이 있다','[[콩]] 심은 데 콩 나고 [[팥]] 심은 데 팥 난다','원수는 [[외나무]] 다리에서 만난다','[[고래]] 싸움에 [[새우]] 등 터진다','[[쇠뿔]]도 단김에 빼라','천 냥 빚도 [[말]]로 갚는다','[[콩]]으로 메주를 쑨다 하여도 곧이듣지 않는다','생각을 깨우는 국어생활: [[우리 반 명언 모음집]] — 갈등 조정에 도움 된 한마디를 [[인용 표현]]으로 소개'])]
+]}
+];
+
+const OX=[
+['1-1','공감적 대화에서는 상대의 말을 들으면서 내 생각을 먼저 말해 주는 것이 좋다.',0,'자신의 생각을 먼저 말하지 않고 상대의 말을 들어 주어야 해요.'],
+['1-1','상대가 한 말을 그대로 다시 말해 주는 것도 공감적 대화의 방법이다.',1,'요약하거나 그대로 다시 말해 주기는 공감적 대화 방법 ③이에요.'],
+['1-1','맞장구를 치거나 간단한 질문을 하면 상대가 말을 이어 가는 데 도움이 된다.',1,'고개 끄덕임·맞장구·간단한 질문은 관심을 표현해요.'],
+['1-1','현지가 지아에게 “뭐가 그렇게 예민해.”라고 한 것은 공감하는 반응이다.',0,'지아의 감정을 판단·비난한 부적절한 태도예요.'],
+['1-1','대화할 때 상대의 사회·문화적 배경을 충분히 고려해야 한다.',1,'《느티나무 수호대》에서 금란이는 요한의 배경을 고려하지 못했어요.'],
+['1-1','요한은 부르키나파소에서 태어나 한국으로 온 외국인이다.',0,'요한은 나이지리아인 아버지와 한국인 어머니 사이에서 태어나 한국에서 자란 한국 국적자예요.'],
+['1-1','공감적 대화는 원만한 대인 관계를 형성하고 유지하는 데 도움이 된다.',1,'효과 ① 원만한 대인 관계, ② 협력적으로 참여하는 태도.'],
+['1-1','상대의 말을 반박하거나 판단하며 듣는 것이 올바른 공감 태도이다.',0,'반박·판단하지 않고 포용적 태도로 들어야 해요.'],
+['2-2','글에 활용할 복합양식 자료를 고를 때는 글을 실을 매체에 적합한지 점검해야 한다.',1,'자료 선정 기준 ④ 선택한 매체에 적합한가?'],
+['2-2','글을 고쳐 쓸 때에는 표현 차원만 점검하면 된다.',0,'내용, 조직, 표현 세 차원에서 점검해요.'],
+['2-2','유빈이는 월영교가 세상에서 가장 긴 다리라는 개인 블로그 자료를 선정했다.',0,'사실이 아니어서 신뢰할 수 없으므로 제외했어요.'],
+['2-2','안동의 인구수 도표는 글의 주제와 관련이 없어 선정하지 않았다.',1,'자료 5는 주제(안동 대표 여행지 소개)와 무관해요.'],
+['2-2','정보를 전달하는 글은 ‘서론-본론-결론’ 짜임으로 개요를 짠다.',0,'정보 전달은 ‘처음-중간-끝’, 주장하는 글이 ‘서론-본론-결론’이에요.'],
+['2-2','동영상은 대상이 움직이는 모습이나 정보를 생생하게 전달한다.',1,'그래서 하회 별신굿 탈놀이는 동영상으로 보여 줬어요.'],
+['2-2','표현하기 단계에서는 처음부터 맞춤법을 완벽히 지키며 천천히 써야 한다.',0,'형식이나 문법에 얽매이지 않고 빠르게 써 본 뒤 고쳐 써요.'],
+['2-2','유빈이는 ‘해학적’이라는 한자어를 ‘웃음을 유발하는’으로 풀어 썼다.',1,'예상 독자(청소년)가 한자어에 익숙하지 않기 때문이에요.'],
+['2-2','청송 주산지는 주제에서 벗어나 개요에서 삭제했다.',1,'안동이 아닌 주변 관광지라 주제를 벗어나요.'],
+['3-1','능동사 어간에 ‘-이-, -히-, -리-, -기-’를 붙여 피동 표현을 만들 수 있다.',1,'예: 꺾이다, 잡히다, 팔리다, 찢기다.'],
+['3-1','능동문을 피동문으로 바꾸면 능동문의 주어가 피동문의 주어가 된다.',0,'능동문의 목적어 → 피동문의 주어, 능동문의 주어 → 부사어.'],
+['3-1','“화분이 깨졌어요.”에는 책임을 회피하려는 의도가 담겨 있다.',1,'깨뜨린 주체(자신)를 드러내지 않았어요.'],
+['3-1','“식탁이 덜 닦였어요.”는 상대의 체면을 배려한 피동 표현이다.',1,'덜 닦은 사람의 부담을 덜어 줘요.'],
+['3-1','뉴스에서 피동 표현을 쓰면 주관적인 느낌이 강해진다.',0,'여러 사람의 일반적 의견처럼 보여 객관적인 느낌을 줘요.'],
+['3-1','직접 인용 표현은 큰따옴표로 묶고 조사 ‘고’를 붙인다.',0,'직접 인용은 ‘(이)라고’, 간접 인용이 ‘고’예요.'],
+['3-1','간접 인용으로 바꿀 때는 높임·시간·지시 표현을 상황에 맞게 바꾼다.',1,'예: 내일 → 오늘, 가요 → 간다.'],
+['3-1','인용 표현을 적절히 사용하면 말과 글의 신뢰도를 높일 수 있다.',1,'전문가의 말을 인용한 준수의 글이 그 예예요.'],
+['3-1','남의 말을 인용할 때 필요한 부분만 잘라 원래 뜻과 다르게 써도 출처만 밝히면 된다.',0,'원래 말한 사람의 의도를 손상하지 않아야 해요.'],
+['3-2','갈등을 조정하려면 자신의 감정과 욕구를 숨기며 말해야 한다.',0,'자신의 생각, 감정, 욕구를 진솔하게 표현해야 해요.'],
+['3-2','갈등 상황을 객관적으로 파악하면 사실을 쉽게 인정할 수 있다.',1,'반감 대신 사실을 인정하게 돼요.'],
+['3-2','갈등 상황에서는 상대의 생각, 감정, 욕구도 헤아려야 한다.',1,'㉢ 상대를 헤아리고 존중하기.'],
+['3-2','내가 바라는 것을 구체적으로 요청하면 관계 유지에 도움이 되지 않는다.',0,'구체적 요청은 빠른 수용과 의견 조정에 도움이 돼요.'],
+['3-2','아빠와 지호의 갈등은 방 청소에 관한 생각, 감정, 욕구가 달라서 생겼다.',1,'화제는 방 청소예요.'],
+['3-2','“~하지 마.”보다 “~해 줘.”처럼 긍정적인 언어로 요청하는 것이 좋다.',1,'구체적 요청 방법 ① 긍정적인 언어.'],
+['3-2','지호와 아빠는 토요일마다 청소하기로 합의했다.',0,'지호가 토요일엔 쉬고 싶다고 해 일요일로 조정했어요.']
+];
+
+const CARD=[
+['1-1','공감적 대화의 뜻은?','상대의 말을 경청하고, 상대의 감정과 입장에 공감하는 반응을 보이는 대화'],
+['1-1','공감적 대화의 방법 4가지는?','① 눈을 마주치며 대화에 집중\n② 고개 끄덕임·맞장구·간단한 질문\n③ 상대의 말을 요약하거나 그대로 다시 말하기\n④ 상대의 감정이나 입장을 재구성해 말하기'],
+['1-1','공감적 대화의 효과 2가지는?','① 원만한 대인 관계를 형성하고 유지\n② 듣기·말하기 활동에 협력적으로 참여하려는 태도'],
+['1-1','“의도치 않게 지아를 서운하게 했다는 얘기구나. 신경 쓰이겠다.”는 어떤 방법?','상대의 감정과 입장을 재구성해 말해 주기'],
+['1-1','대화할 때 유의할 점 2가지는?','① 상대의 감정과 입장을 있는 그대로 이해하려 노력\n② 상대의 사회·문화적 배경을 고려하며 포용적 태도로 참여'],
+['1-1','《느티나무 수호대》에서 금란이가 고려하지 못한 점은?','요한의 사회·문화적 배경 — 한국에서 나고 자란 한국인인데 피부색만 보고 아프리카 사람이라 여김'],
+['1-1','《느티나무 수호대》의 작가와 춤 동아리 이름은?','김중미 / 레인보 크루'],
+['1-1','‘포용’과 ‘경청’의 뜻은?','포용: 남을 너그럽게 감싸 주거나 받아들임\n경청: 귀를 기울여 들음'],
+['2-2','복합양식 자료를 활용한 쓰기 과정 5단계는?','계획하기 → 내용 생성하고 선정하기 → 내용 조직하기 → 표현하기 → 고쳐쓰기'],
+['2-2','쓰기 맥락의 네 요소는?','글의 주제, 글의 목적, 예상 독자, 글을 실을 매체'],
+['2-2','예상 독자 분석의 세 항목은?','지식수준, 기대나 요구, 태도'],
+['2-2','자료 선정 기준 4가지는?','① 주제와 관련 있고 목적에 맞는가\n② 독자 수준에 맞고 흥미를 끄는가\n③ 출처가 분명하고 믿을 만한가\n④ 매체에 적합한가'],
+['2-2','유빈이가 선정하지 않은 자료 2개와 까닭은?','자료 2(개인 블로그): 사실이 아니라 신뢰할 수 없음\n자료 5(인구수 도표): 주제와 관련 없음'],
+['2-2','표·그래프 / 사진·그림 / 동영상의 특성은?','표·그래프: 수량 비교·변화, 많은 정보를 간단히\n사진·그림: 모양·위치를 정확하고 사실적으로\n동영상: 움직임·정보를 생생하게'],
+['2-2','글 유형별 개요 짜임은?','정보 전달: 처음-중간-끝\n주장: 서론-본론-결론\n정서 표현: 시간의 흐름, 원인과 결과, 육하원칙'],
+['2-2','유빈이 글의 중간 부분 세 여행지는?','안동 하회 마을(볼거리), 안동찜닭(먹거리), 월영교(사진 명소)'],
+['2-2','유빈이가 고쳐 쓴 내용을 내용·조직·표현별로 말해 보면?','내용: 인구·전통 시장 문장 삭제\n조직: 유네스코 등재 문장을 문단 끝으로 이동\n표현: ‘해학적’ → ‘웃음을 유발하는’'],
+['2-2','친구들이 댓글로 제안한 고쳐쓰기 내용은?','사진·동영상 아래 출처 밝히기, 국가유산 누리집을 하이퍼링크로 연결하기'],
+['3-1','피동 표현의 뜻은?','주어가 다른 사람이나 사물에 의해 어떤 행위나 동작을 당하는 것을 나타내는 표현'],
+['3-1','피동 표현을 만드는 방법 3가지는?','① 능동사 어간 + -이-, -히-, -리-, -기-\n② -아/-어지다\n③ -되다'],
+['3-1','업다 / 낚다 / 밀다 / 안다 의 피동사와 접미사는?','업히다(-히-) / 낚이다(-이-) / 밀리다(-리-) / 안기다(-기-)'],
+['3-1','“형이 모기를 잡다.”를 피동문으로 바꾸면 문장 성분은?','모기가(주어) 형에게(부사어) 잡히다(서술어)\n목적어→주어, 주어→부사어'],
+['3-1','피동 표현의 사용 의도와 효과 4가지는?','① 행위를 당한 대상 강조\n② 주체를 숨겨 책임 회피\n③ 객관적인 느낌\n④ 상대의 체면 배려'],
+['3-1','직접 인용과 간접 인용 만드는 방법은?','직접: 큰따옴표 + (이)라고\n간접: 요약·정리 + 고 (큰따옴표 없음)'],
+['3-1','유리: “내일 경주로 여행을 가요.” → 다음 날 혜지가 간접 인용하면?','유리는 오늘 경주로 여행을 간다고 말했어.\n(시간 표현·높임 표현이 바뀜)'],
+['3-1','동생은 할아버지께 먼저 들어가겠다고 했다. → 직접 인용으로?','동생은 할아버지께 “먼저 들어가겠습니다.”라고 했다. (높임 표현이 달라짐)'],
+['3-1','인용 표현의 사용 의도와 효과 2가지는?','① 신뢰도를 높이거나 내용을 충실히\n② 특정인의 말로 자신의 생각·입장을 간접적으로 드러냄'],
+['3-1','인용 표현을 사용할 때 주의할 점은?','처음 말하거나 쓴 사람의 의도를 손상하지 않고, 반드시 출처를 밝힘'],
+['3-2','감정과 욕구의 뜻은?','감정: 사건에 대한 솔직한 마음이나 느끼는 기분\n욕구: 자신이 바라는 상황이나 상대의 행동'],
+['3-2','아빠와 지호 사이에 갈등이 생긴 까닭은?','방 청소라는 화제에 관한 생각, 감정, 욕구가 달라서'],
+['3-2','갈등을 악화시키는 표현 두 갈래는?','이기적인 표현(책임 회피, 독단적, 거친 표현)\n상대를 공격하는 표현(비난·조롱, 단정·판단, 위협·강요)'],
+['3-2','갈등을 조정하는 대화 방법 5가지는?','① 반성하고 사과하기\n② 자신의 생각·감정·욕구를 진솔하게\n③ 상대의 생각·감정·욕구를 헤아리고 존중\n④ 주관적 해석 배제, 객관적 사건 전달\n⑤ 바라는 점을 구체적으로 요청'],
+['3-2','“지난주에도 청소를 안 하고, 이번 주에도 청소를 안 했잖니.”는 어떤 방법?','주관적 해석을 배제하고 객관적으로 사건을 전달하기'],
+['3-2','대화로 갈등을 조정하는 것의 효과는?','자신을 확실히 파악 / 상대를 정확히 이해 / 사실을 쉽게 인정 / 원하는 것을 얻기 쉬움 / 관계를 원만히 유지'],
+['3-2','바라는 점을 구체적으로 요청하는 방법 3가지는?','① 긍정적인 언어(~해 줘)\n② 구체적인 행동 요청\n③ 감정과 욕구가 드러나게'],
+['3-2','〈하트가 빛나는 순간〉에서 빛나라가 나가려던 프로그램과 갈등 원인은?','‘고하트’ — 개인 방송(준영과 실시간 방송) 때문에 서우·지혜와의 약속을 어김'],
+['3-2','‘강한 자들 싸움에 약한 자가 피해’를 뜻하는 속담은?','고래 싸움에 새우 등 터진다']
+];
+
+let unit='all',view='note';
+const $=id=>document.getElementById(id);
+const inU=x=>unit==='all'||x===unit;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+$('units').innerHTML=[['all','전체']].concat(Object.entries(U)).map(([v,n])=>'<button class="chip" data-u="'+v+'" aria-pressed="'+(v==='all')+'">'+n+'</button>').join('');
+
+function renderNotes(){
+  $('notes').innerHTML=NOTES.filter(n=>inU(n.u)).map(n=>'<article class="unit"><h2><small>'+n.p+'</small>'+n.t+'</h2><p class="goal">'+n.goal+'</p>'+n.s.map(([h,b])=>'<div class="sec"><h3>'+h+'</h3>'+b+'</div>').join('')+'</article>').join('');
+}
+
+let oxSet=[],oxAns={};
+function buildOX(only){
+  const base=OX.map((q,i)=>i).filter(i=>inU(OX[i][0]));
+  oxSet=shuffle(only?base.filter(i=>oxAns[i]===false):base);
+  if(only&&!oxSet.length){$('oxm').textContent='틀린 문제가 없어요!';oxSet=shuffle(base)}
+  oxAns={};renderOX();
+}
+function renderOX(){
+  $('oxlist').innerHTML=oxSet.map((i,n)=>{const q=OX[i],a=oxAns[i],cls=a===undefined?'':(' done '+(a?'right':'wrong'));
+    return '<div class="q'+cls+'" data-i="'+i+'"><div class="u">'+(n+1)+'. '+U[q[0]]+'</div><p>'+q[1]+'</p><button class="ob" data-v="1" aria-label="O">O</button><button class="ob" data-v="0" aria-label="X">X</button><div class="ex"><b>'+(a?'정답!':'오답 — 정답은 '+(q[2]?'O':'X'))+'</b> '+q[3]+'</div></div>'}).join('');
+  const done=Object.keys(oxAns).length,ok=Object.values(oxAns).filter(Boolean).length;
+  $('oxs').textContent=ok+' / '+done;
+  if(done&&done===oxSet.length)$('oxm').textContent='끝! '+oxSet.length+'문제 중 '+ok+'개 맞혔어요.';
+}
+$('oxlist').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;const i=+b.closest('.q').dataset.i;oxAns[i]=(+b.dataset.v)===OX[i][2];renderOX()});
+$('oxre').onclick=()=>{$('oxm').textContent='맞으면 O, 틀리면 X를 골라 보세요.';buildOX(false)};
+$('oxwrong').onclick=()=>buildOX(true);
+
+/* 서술형 채점용 핵심어 (CARD 순서와 같음, | 는 '또는') */
+const KW=[
+['경청','감정','입장','공감|반응'],['눈','끄덕|맞장구|질문','요약|그대로','재구성'],['관계','협력'],['재구성'],['있는그대로','사회문화|배경','포용'],['배경|사회문화','한국'],['김중미','레인보'],['너그럽|감싸|받아들','귀|기울'],
+['계획','생성|선정','조직','표현','고쳐'],['주제','목적','독자','매체'],['지식','기대|요구','태도'],['주제|목적','수준|흥미','출처|믿을|신뢰','매체'],['블로그|자료2','사실|신뢰','도표|인구|자료5','주제|관련'],['수량|비교|변화','모양|위치|사실적','움직|생생'],['처음중간끝','서론본론결론','시간|원인|육하'],['하회','찜닭','월영교'],['삭제|인구|시장','옮|이동|마지막|끝','해학|웃음'],['출처','링크|국가유산'],
+['주어','당하|당함|의해'],['이히리기|접미사','어지다','되다'],['업히','낚이','밀리','안기'],['모기가','형에게','잡히'],['강조','책임|회피','객관','체면|배려'],['큰따옴표','라고','요약|정리|내용만'],['오늘','간다고'],['들어가겠습니다','라고'],['신뢰|충실','간접|생각|입장'],['의도','출처'],
+['마음|기분','바라는|바람'],['생각','감정','욕구'],['이기적|회피|독단','공격|비난|조롱|위협|강요'],['사과|반성','진솔','헤아|존중','객관','구체|요청'],['객관'],['파악','이해','인정|사실','원하는|조정','원만|관계'],['긍정','행동','감정|욕구'],['고하트','약속|방송'],['고래','새우']
+];
+const norm=s=>s.toLowerCase().replace(/[\s.,·‘’“”'"\-\/()~!?:;…①②③④⑤]/g,'');
+function grade(i,txt){
+  const t=norm(txt||'');const res=KW[i].map(g=>({lab:g.split('|')[0],hit:!!t&&g.split('|').some(w=>t.includes(norm(w)))}));
+  const r=res.filter(x=>x.hit).length/res.length;return{r,res,lv:r>=.75?'ok':r>=.4?'half':'no'};
+}
+const LV={ok:'정답!',half:'부분 정답',no:'다시 외워요'};
+const kwHTML=res=>res.map(x=>'<span class="kw '+(x.hit?'hit':'miss')+'">'+(x.hit?'✓ ':'✗ ')+x.lab+'</span>').join('');
+
+let cSet=[],ci=0,cRes={},cAll=null;
+function buildCards(sh,only){cAll=CARD.map((c,i)=>i).filter(i=>inU(CARD[i][0]));cSet=only?cAll.filter(i=>cRes[i]&&cRes[i]!=='ok'):cAll.slice();
+  if(only&&!cSet.length){$('cm').textContent='틀린 카드가 없어요!';cSet=cAll.slice()}
+  if(sh)cSet=shuffle(cSet);ci=0;renderCard()}
+function renderCard(){
+  const c=CARD[cSet[ci]];$('card').classList.remove('open');
+  $('cu').textContent=U[c[0]];$('cq').textContent=c[1];$('ca').textContent='모범 답안\n'+c[2];
+  $('cin').value='';$('cin').disabled=false;$('cfb').className='fb';$('cfb').innerHTML='';$('cgo').textContent='채점하기';
+  $('cs').textContent=(ci+1)+' / '+cSet.length;$('cp').style.width=((ci+1)/cSet.length*100)+'%';
+  const ok=cAll.filter(i=>cRes[i]==='ok').length,bad=cAll.filter(i=>cRes[i]&&cRes[i]!=='ok').length;
+  $('cst').textContent='맞힌 카드 '+ok+'장 · 틀리거나 부분 정답 '+bad+'장 · 안 푼 카드 '+(cAll.length-ok-bad)+'장';
+}
+function checkCard(){
+  if($('card').classList.contains('open')){nextCard();return}
+  const i=cSet[ci],g=grade(i,$('cin').value);cRes[i]=g.lv;
+  $('cfb').className='fb on';$('cfb').innerHTML='<span class="v '+g.lv+'">'+LV[g.lv]+'</span>핵심어 '+g.res.filter(x=>x.hit).length+'/'+g.res.length+'<br>'+kwHTML(g.res)+(g.lv!=='ok'?'<br><button class="link" id="cfix">내 답도 맞아요 (정답 처리)</button>':'');
+  $('card').classList.add('open');$('cin').disabled=true;$('cgo').textContent='다음 문제';
+  const f=$('cfix');if(f)f.onclick=()=>{cRes[i]='ok';f.remove();$('cfb').querySelector('.v').className='v ok';$('cfb').querySelector('.v').textContent='정답 처리됨'};
+}
+const nextCard=()=>{ci=(ci+1)%cSet.length;renderCard();$('cin').focus()};
+$('cgo').onclick=checkCard;$('cnext').onclick=nextCard;
+$('cprev').onclick=()=>{ci=(ci-1+cSet.length)%cSet.length;renderCard()};
+$('cshuf').onclick=()=>buildCards(true);
+$('cwrong').onclick=()=>buildCards(true,true);
+$('cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();checkCard()}});
+
+/* ===== 모의 시험 ===== */
+const TIME={10:12,20:25,30:35};let eN=20,EX=null,eTimer=null;
+const scopeName=()=>unit==='all'?'전체 범위 (1-1, 2-2, 3단원)':U[unit];
+function bestTxt(){let b=null;try{b=JSON.parse(localStorage.getItem('k22best')||'null')}catch(_){}
+  $('ebest').textContent=b?'이 기기에서의 최고 점수: '+b.s+'점 ('+b.d+', '+b.scope+')':'';}
+function setupExam(){$('escope').textContent='출제 범위: '+scopeName()+' — 위쪽 단원 버튼으로 바꿀 수 있어요.';bestTxt()}
+document.querySelector('#esetup .opt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;eN=+b.dataset.n;document.querySelectorAll('#esetup .opt .chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+const NUM='①②③④⑤';
+function makeMC(pool,used){
+  const want=Math.random()<.5;const tgt=pool.filter(i=>OX[i][2]===(want?1:0)&&!used.has(i)),oth=pool.filter(i=>OX[i][2]!==(want?1:0));
+  if(!tgt.length||oth.length<2)return null;const a=shuffle(tgt)[0];used.add(a);
+  const opts=shuffle([a].concat(shuffle(oth).slice(0,4)));
+  const scope=[...new Set(opts.map(i=>OX[i][0]))];
+  return{t:'mc',stem:(scope.length===1?U[scope[0]].replace(/^\S+ /,'')+'에 관한 설명으로 ':'다음 설명 중 ')+(want?'적절한 것은?':'적절하지 않은 것은?'),opts,ans:opts.indexOf(a),a,want,u:OX[a][0]};
+}
+const mcEx=q=>'정답 '+NUM[q.ans]+': '+OX[q.a][3]+(q.want?'':'\n(나머지는 모두 맞는 설명이에요.)');
+const MODE={normal:'모의 시험',retry:'오답 다시 풀기',similar:'유사 유형 풀기'};
+function runExam(qs,mode){
+  const lim=mode==='normal'?TIME[qs.length]:Math.max(3,Math.ceil(qs.length*1.3));
+  EX={qs,r:{},lim,end:Date.now()+lim*60000,scope:scopeName(),mode};
+  $('emode').textContent=MODE[mode];
+  $('esetup').hidden=true;$('eres').hidden=true;$('erun').hidden=false;renderExam();tick();clearInterval(eTimer);eTimer=setInterval(tick,1000);window.scrollTo(0,0);
+}
+const wrongQs=()=>EX.res.filter(x=>x.lv!=='ok').map(x=>x.q);
+function retryExam(){const w=wrongQs();if(!w.length)return;
+  runExam(shuffle(w).map(q=>{if(q.t!=='mc')return Object.assign({},q);const opts=shuffle(q.opts);return Object.assign({},q,{opts,ans:opts.indexOf(q.a)})}),'retry')}
+function similarExam(){const w=wrongQs();if(!w.length)return;
+  const usedOX=new Set(),usedCA=new Set();
+  EX.qs.forEach(q=>{if(q.t==='mc'){usedOX.add(q.a)}if(q.t==='ox')usedOX.add(q.i);if(q.t==='sa')usedCA.add(q.i)});
+  const per=w.length<5?2:1,out=[];
+  const oxPool=u=>OX.map((x,i)=>i).filter(i=>OX[i][0]===u);
+  const pickOX=u=>{const c=shuffle(oxPool(u).filter(i=>!usedOX.has(i)))[0];if(c===undefined)return null;usedOX.add(c);return{t:'ox',i:c,u}};
+  const pickMC=u=>{const m=makeMC(oxPool(u),usedOX);return m};
+  const pickSA=u=>{let c=shuffle(CARD.map((x,i)=>i).filter(i=>CARD[i][0]===u&&!usedCA.has(i)))[0];
+    if(c===undefined)c=shuffle(CARD.map((x,i)=>i).filter(i=>CARD[i][0]===u))[0];usedCA.add(c);return{t:'sa',i:c,u}};
+  w.forEach(q=>{for(let k=0;k<per;k++){let n=null;
+    if(q.t==='sa')n=pickSA(q.u);
+    if(q.t==='ox')n=pickOX(q.u)||pickMC(q.u);
+    if(q.t==='mc'){for(let t=0;t<4&&!n;t++)n=pickMC(q.u);if(!n)n=pickOX(q.u)}
+    if(!n)n=pickSA(q.u);
+    n.from=q.t;out.push(n)}});
+  const order={mc:0,ox:1,sa:2};out.sort((a,b)=>order[a.t]-order[b.t]);runExam(out,'similar');
+}
+function startExam(){
+  const ox=shuffle(OX.map((q,i)=>i).filter(i=>inU(OX[i][0]))),ca=shuffle(CARD.map((q,i)=>i).filter(i=>inU(CARD[i][0])));
+  const nMC=Math.round(eN*.4),nSA=Math.round(eN*.3);const qs=[],used=new Set();
+  for(let k=0;k<nMC*3&&qs.length<nMC;k++){const m=makeMC(ox,used);if(m)qs.push(m)}
+  ca.slice(0,nSA).forEach(i=>qs.push({t:'sa',i,u:CARD[i][0]}));
+  ox.filter(i=>!used.has(i)).forEach(i=>{if(qs.length<eN)qs.push({t:'ox',i,u:OX[i][0]})});
+  ca.slice(nSA).forEach(i=>{if(qs.length<eN)qs.push({t:'sa',i,u:CARD[i][0]})});
+  const order={mc:0,ox:1,sa:2};qs.sort((a,b)=>order[a.t]-order[b.t]);
+  runExam(qs,'normal');
+}
+function tick(){const s=Math.max(0,Math.round((EX.end-Date.now())/1000));$('etime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  $('etime').classList.toggle('low',s<=60);if(s<=0)submitExam();}
+const answered=()=>EX.qs.filter((q,n)=>EX.r[n]!==undefined&&EX.r[n]!=='').length;
+function eprog(){$('eprog').textContent=answered()+' / '+EX.qs.length+' 문항 답함';$('esubmit').textContent='제출하기';$('esubmit').dataset.sure=''}
+function qHead(q,n){return '<span class="n">'+(n+1)+'.</span><span class="tag">'+({mc:'선택형',ox:'OX',sa:'서술형'})[q.t]+' · '+U[q.u]+(q.from?' · '+({mc:'선택형',ox:'OX',sa:'서술형'})[q.from]+' 오답의 유사 문제':'')+'</span>'}
+function renderExam(){
+  $('elist').innerHTML=EX.qs.map((q,n)=>{const r=EX.r[n];let b='';
+    if(q.t==='mc')b='<p class="stem">'+q.stem+'</p>'+q.opts.map((i,j)=>'<button class="mc" data-n="'+n+'" data-v="'+j+'" aria-pressed="'+(r===j)+'"><span class="no">'+NUM[j]+'</span><span>'+OX[i][1]+'</span></button>').join('');
+    if(q.t==='ox')b='<p class="stem">'+OX[q.i][1]+'</p><button class="ob" data-n="'+n+'" data-v="1" aria-pressed="'+(r===1)+'">O</button><button class="ob" data-n="'+n+'" data-v="0" aria-pressed="'+(r===0)+'">X</button>';
+    if(q.t==='sa')b='<p class="stem">'+CARD[q.i][1]+'</p><textarea data-n="'+n+'" placeholder="답을 쓰세요" aria-label="'+(n+1)+'번 답"></textarea>';
+    return '<div class="eq" id="eq'+n+'">'+qHead(q,n)+b+'</div>'}).join('');
+  EX.qs.forEach((q,n)=>{if(q.t==='sa'&&EX.r[n])document.querySelector('#eq'+n+' textarea').value=EX.r[n]});eprog();
+}
+$('elist').addEventListener('click',e=>{const b=e.target.closest('.mc,.ob');if(!b)return;const n=+b.dataset.n;EX.r[n]=+b.dataset.v;
+  document.querySelectorAll('#eq'+n+' .mc,#eq'+n+' .ob').forEach(x=>x.setAttribute('aria-pressed',x===b));eprog()});
+$('elist').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){EX.r[+e.target.dataset.n]=e.target.value;eprog()}});
+$('esubmit').onclick=()=>{const left=EX.qs.length-answered();if(left&&!$('esubmit').dataset.sure){$('esubmit').dataset.sure='1';$('esubmit').textContent='안 푼 문제 '+left+'개 — 그래도 제출';return}submitExam()};
+$('equit').onclick=()=>{clearInterval(eTimer);EX=null;$('erun').hidden=true;$('esetup').hidden=false;setupExam()};
+function submitExam(){
+  if(!EX||EX.done)return;EX.done=1;clearInterval(eTimer);const per=100/EX.qs.length;let tot=0,okN=0;
+  EX.res=EX.qs.map((q,n)=>{const r=EX.r[n];let s=0,html='',lv;
+    if(q.t==='mc'){s=r===q.ans?1:0;html='<p class="stem">'+q.stem+'</p>'+q.opts.map((i,j)=>'<div class="mc'+(j===q.ans?' ans':'')+(j===r?' mine':'')+'"><span class="no">'+NUM[j]+'</span><span>'+OX[i][1]+'</span></div>').join('')+'<div class="rv">'+mcEx(q)+'</div>'}
+    if(q.t==='ox'){s=r===OX[q.i][2]?1:0;html='<p class="stem">'+OX[q.i][1]+'</p><div class="rv">내 답: '+(r===undefined?'(안 씀)':r?'O':'X')+' · 정답: '+(OX[q.i][2]?'O':'X')+'\n'+OX[q.i][3]+'</div>'}
+    if(q.t==='sa'){const g=grade(q.i,r);s=g.r;const esc=String(r||'(안 씀)').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+      html='<p class="stem">'+CARD[q.i][1]+'</p><div class="rv">내 답: '+esc+'</div><div style="margin-top:6px">'+kwHTML(g.res)+'</div><div class="rv">모범 답안\n'+CARD[q.i][2]+'</div>'}
+    lv=s>=1?'ok':s>0?'half':'bad';if(s>=1)okN++;tot+=s*per;return{lv,html,q,n}});
+  const sc=Math.round(tot);EX.score=sc;
+  $('erun').hidden=true;$('eres').hidden=false;$('escore').textContent=sc+'점';
+  const mm=Math.round((EX.lim*60000-Math.max(0,EX.end-Date.now()))/60000);
+  $('esum').textContent=MODE[EX.mode]+' · '+EX.scope+' · '+EX.qs.length+'문항 중 '+okN+'문항 완전 정답 · 약 '+mm+'분 걸림'+(sc>=90?' — 훌륭해요!':sc>=70?' — 틀린 문제만 다시 보세요.':' — 개념 노트로 돌아가 복습해요.');
+  if(EX.mode==='normal')try{const b=JSON.parse(localStorage.getItem('k22best')||'null');if(!b||sc>b.s){const d=new Date();localStorage.setItem('k22best',JSON.stringify({s:sc,d:(d.getMonth()+1)+'/'+d.getDate(),scope:EX.scope}))}}catch(_){}
+  const wn=wrongQs().length;['eretry','esim'].forEach(id=>{$(id).disabled=!wn;$(id).style.opacity=wn?1:.4});
+  $('eretry').textContent='오답 다시 풀기'+(wn?' ('+wn+')':'');$('esim').textContent='유사 유형 풀기'+(wn?' ('+(wn<5?wn*2:wn)+')':'');
+  $('ewrongonly').dataset.o='';$('ewrongonly').textContent='틀린 문제만 보기';
+  renderRev(false);window.scrollTo(0,0);
+}
+function renderRev(only){$('erev').innerHTML=EX.res.filter(x=>!only||x.lv!=='ok').map(x=>'<div class="eq '+x.lv+'">'+qHead(x.q,x.n)+' <b style="color:var(--'+(x.lv==='ok'?'ok':x.lv==='half'?'blue':'red')+')">'+(x.lv==='ok'?'정답':x.lv==='half'?'부분 정답':'오답')+'</b>'+x.html+'</div>').join('')||'<p class="help">틀린 문제가 없어요!</p>'}
+$('ewrongonly').onclick=()=>{const o=$('ewrongonly').dataset.o!=='1';$('ewrongonly').dataset.o=o?'1':'';$('ewrongonly').textContent=o?'전체 문제 보기':'틀린 문제만 보기';renderRev(o)};
+$('eagain').onclick=()=>{$('eres').hidden=true;$('esetup').hidden=false;setupExam()};
+$('estart').onclick=startExam;$('eretry').onclick=retryExam;$('esim').onclick=similarExam;
+const setTop=()=>document.documentElement.style.setProperty('--toph',(document.querySelector('.top').offsetHeight+8)+'px');
+new ResizeObserver(setTop).observe(document.querySelector('.top'));
+
+$('units').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;unit=b.dataset.u;
+  document.querySelectorAll('#units .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderNotes();buildOX(false);buildCards(false);if(!EX||EX.done){$('eres').hidden=true;$('erun').hidden=true;$('esetup').hidden=false}setupExam();window.scrollTo(0,0)});
+function show(v){view=v;['note','ox','card','exam'].forEach(x=>{$('v-'+x).hidden=x!==v;$('t-'+x).setAttribute('aria-selected',x===v)});
+  $('sheet').hidden=v!=='note';try{localStorage.setItem('k22view',v)}catch(_){}}
+['note','ox','card','exam'].forEach(x=>$('t-'+x).onclick=()=>show(x));
+$('sheet').onclick=()=>{const on=document.body.classList.toggle('cover');$('sheet').setAttribute('aria-pressed',on);$('sheet').textContent=on?'빨간 시트 걷기':'빨간 시트 덮기';document.querySelectorAll('.k.show').forEach(x=>x.classList.remove('show'))};
+$('notes').addEventListener('click',e=>{const s=e.target.closest('.k');if(s&&document.body.classList.contains('cover'))s.classList.toggle('show')});
+
+renderNotes();buildOX(false);buildCards(false);setupExam();
+let saved='note';try{saved=localStorage.getItem('k22view')||'note'}catch(_){}
+show(['note','ox','card','exam'].includes(saved)?saved:'note');
+}
+</script>
+</body>
+</html>

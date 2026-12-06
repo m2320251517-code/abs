@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역사① 180~241쪽 암기 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험 전날 책상 위, 또렷하고 다정한 문제집
+   IDEA: 채점하는 시험지 — 파란 펜 정답, 빨간 펜 오답
+   PICTURE: 지금 풀고 있는 문제 카드 한 장이 화면의 주인공
+   COLOUR and TYPE: 흰 종이 + 짙은 잉크, 파랑 하나, 빨강 하나 / Gothic A1
+   LAYOUT: 제목 → 단원 고르기 → 문제 카드 → 전체 문제 목록 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--paper:light-dark(#f4f6fa,#1b1e23);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5b6170,#a3a9b6);--line:light-dark(#dde1e8,#2c3038);--blue:light-dark(#1f4fd1,#7da2ff);--blueBg:light-dark(#e8eeff,#1c2540);--red:light-dark(#cf2f22,#ff7b6e);--redBg:light-dark(#fdecea,#3a1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px}
+.units{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blueBg);color:var(--blue);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 18px}
+.tab{border:0;background:var(--paper);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sp{flex:1}
+.ghost{border:1.5px solid var(--line);background:none;border-radius:10px;padding:9px 14px;min-height:44px;font-size:14px}
+</style>
+<h1>세계 대전부터 세계화까지, 암기 퀴즈</h1>
+<p class="sub">미래엔 중학교 역사① 180~241쪽 · Ⅵ 세계 대전과 사회 변동 · Ⅶ 현대 세계의 전개와 과제</p>
+<div class="units" id="units"></div>
+<div class="bar">
+  <button class="tab" data-mode="mc" aria-pressed="true">객관식</button>
+  <button class="tab" data-mode="sa" aria-pressed="false">빈칸 쓰기</button>
+  <button class="tab" data-mode="fc" aria-pressed="false">암기 카드</button>
+  <button class="tab" data-mode="or" aria-pressed="false">순서 맞추기</button>
+  <button class="tab" data-mode="nt" aria-pressed="false">개념 노트</button>
+  <button class="tab" data-mode="ex" aria-pressed="false">모의 시험</button>
+  <button class="tab" data-mode="wb" aria-pressed="false">오답 노트</button>
+  <span class="sp"></span>
+  <button class="ghost" id="restart">새로 섞기</button>
+</div>
+
+<style>
+.card{background:var(--paper);border-radius:18px;padding:clamp(20px,4vw,36px);min-height:360px;display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.q{font-size:clamp(19px,3vw,23px);font-weight:700;line-height:1.45;margin:4px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{border-color:var(--blue);background:var(--blueBg);color:var(--blue);font-weight:700}
+.opt.no{border-color:var(--red);background:var(--redBg);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.inp{flex:1 1 220px;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:700}
+.btn.alt{background:var(--ink);color:var(--bg)}.btn.red{background:var(--red)}
+.fb{border-radius:12px;padding:14px 16px;font-size:16px}
+.fb.ok{background:var(--blueBg);color:var(--blue)}.fb.no{background:var(--redBg);color:var(--red)}
+.fb b{display:block;font-size:18px;margin-bottom:2px}.fb small{display:block;color:var(--ink);opacity:.8;margin-top:4px}
+.flip{background:var(--bg);border:1.5px dashed var(--line);border-radius:14px;min-height:150px;display:grid;place-items:center;text-align:center;padding:20px;font-size:22px;font-weight:800;color:var(--blue)}
+.flip.hid{color:var(--mute);font-weight:600;font-size:16px}
+.end{text-align:center;display:grid;gap:14px;justify-items:center;padding:20px 0}
+.big{font-size:clamp(44px,9vw,72px);font-weight:800;line-height:1;color:var(--blue)}
+.key{font-size:13px;color:var(--mute)}
+.evs{display:grid;gap:8px}
+.ev{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:16px}
+.ev b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--blueBg);color:var(--blue)}
+.ev.used{opacity:.45}
+.ev:hover:not(:disabled){border-color:var(--blue)}
+.ans{display:grid;gap:6px;margin:0;padding-left:1.4em}.ans li span{color:var(--mute);font-size:14px;margin-left:6px}
+.hint{font-size:14px;color:var(--mute);margin:-6px 0 0}
+.nt-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.nt h2{font-size:20px;margin:26px 0 10px;color:var(--blue);line-height:1.3}.nt h2:first-of-type{margin-top:6px}
+.terms{display:grid;gap:6px;margin:0}
+.term{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 14px;background:var(--bg);border-radius:10px;padding:10px 14px}
+@media(max-width:600px){.term{grid-template-columns:minmax(0,1fr)}}
+.term dt{font-weight:800}.term dd{margin:0}
+.term dt small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+.hide .term dd{background:var(--line);color:transparent;border-radius:6px;cursor:pointer;user-select:none}
+.hide .term dd.show{background:none;color:inherit}
+.memo{width:100%;min-height:96px;margin-top:10px;font:inherit;font-size:16px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.saved{font-size:13px;color:var(--mute);min-height:1.2em;margin:4px 0 0}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+.opt[aria-pressed=true]{border-color:var(--blue);background:var(--blueBg);color:var(--blue);font-weight:700}
+.badge{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.ex{display:grid;gap:16px}
+.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.set>span{width:5.5em;font-weight:700}
+.exbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--line)}
+.exbar b{font-size:20px;font-variant-numeric:tabular-nums}.exbar b.warn{color:var(--red)}
+.exq{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+.exi{border-bottom:1px solid var(--line);padding-bottom:18px;display:grid;gap:10px}.exi .q{font-size:18px;margin:0}
+.exi .ev{min-height:40px}
+.mk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:15px;color:#fff;margin-right:4px}.mk.o{background:var(--blue)}.mk.x{background:var(--red)}
+.h3{font-size:18px;margin:22px 0 10px}
+.urs{display:grid;gap:8px}
+.ur{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.ur .tr{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.ur i{display:block;height:100%;background:var(--blue)}
+.ur span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.ur{grid-template-columns:minmax(0,1fr) 3em}.ur .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="card" id="card" aria-live="polite"></div>
+<p class="key">순서 맞추기 문제는 모든 방식에 섞여 나와요. 객관식은 숫자키 1~4, 다음 문제는 Enter 키로도 넘어가요. 틀린 문제는 끝에서 다시 풀 수 있어요.</p>
+
+<style>
+details.all{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+details.all summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ul h3{font-size:17px;margin:22px 0 8px;color:var(--blue)}
+.ul ol{margin:0;padding-left:1.4em}.ul li{margin:6px 0}.ul li span{font-weight:800}
+.ul li em{font-style:normal;color:var(--mute);font-size:13px}
+</style>
+<details class="all"><summary>전체 문제와 정답 한눈에 보기</summary><div class="ul" id="list"></div></details>
+</div>
+
+<script>
+{
+const U=["","1. 제1차 세계 대전과 민주주의의 확산 (180~189쪽)","2. 대공황과 제2차 세계 대전 (190~195쪽)","3. 전쟁 범죄에 맞선 평화 유지 노력 (196~205쪽)","4. 아시아·아프리카의 민족 운동 (206~213쪽)","5. 냉전 체제와 제3세계의 형성 (216~227쪽)","6. 민주주의와 인권의 확산 (228~237쪽)","7. 세계화와 지역 세계의 변화 (238~241쪽)"];
+const US=["","Ⅵ-1 1차 대전·민주주의","Ⅵ-2 대공황·2차 대전","Ⅵ-3 전쟁 범죄·평화","Ⅵ-4 아시아·아프리카 민족 운동","Ⅶ-1 냉전·제3세계","Ⅶ-2 민주주의·인권","Ⅶ-3 세계화"];
+// [단원, 쪽, 문제, 정답, 오답 보기(|구분), 인정 답(|구분), 덧붙임]
+const D=[
+[1,180,"독일이 오스트리아·헝가리 제국, 이탈리아와 맺은 동맹은?","3국 동맹","3국 협상|추축|방공 협정","삼국동맹",""],
+[1,180,"영국, 프랑스, 러시아가 독일 쪽에 맞서 결성한 것은?","3국 협상","3국 동맹|국제 연맹|코민테른","삼국협상",""],
+[1,180,"독일·오스트리아 등 게르만족이 하나가 되어야 한다는 주장은?","범게르만주의","범슬라브주의|민족 자결주의|전체주의","","러시아 중심 슬라브족의 단결 주장은 범슬라브주의예요."],
+[1,180,"1914년 세르비아계 청년이 사라예보에서 오스트리아·헝가리 제국 황태자 부부를 암살한 사건은?","사라예보 사건","피의 일요일 사건|치머만 전보 사건|베를린 봉쇄","","이 사건으로 제1차 세계 대전이 시작되었어요."],
+[1,181,"제1차 세계 대전 때 서부 전선에서 땅을 파 만든 구덩이 안에서 벌인 전투는?","참호전","총력전|열전|게릴라전","",""],
+[1,181,"독일이 영국으로 가는 물자를 끊으려고 연합국·중립국 선박을 마구 격침한 작전은?","무제한 잠수함 작전","노르망디 상륙 작전|블록 경제|베를린 봉쇄","","U보트를 이용했어요."],
+[1,181,"독일 외무 장관이 멕시코에 비밀 전보를 보낸 사실이 밝혀져 미국이 참전하게 된 사건은?","치머만 전보 사건","루시타니아호 사건|사라예보 사건|피의 일요일 사건","치머만 전보","미국은 1917년 연합국 측으로 참전했어요."],
+[1,181,"3국 동맹을 떠나 연합국(협상국) 측으로 돌아선 나라는?","이탈리아","불가리아|오스만 제국|오스트리아·헝가리 제국","",""],
+[1,182,"나라 안팎의 모든 인적·물적 자원을 총동원하는 전쟁 방식은?","총력전","참호전|냉전|열전","","여성은 군수품 생산에 참여하고 식민지 주민도 동원되었어요."],
+[1,182,"윌슨의 14개조 평화 원칙에 담긴, 각 민족이 정치적 운명을 스스로 결정할 권리가 있다는 주장은?","민족 자결주의","범슬라브주의|신자유주의|전체주의","민족자결",""],
+[1,183,"1919년 파리 강화 회의에서 연합국과 독일 사이에 맺은 조약은?","베르사유 조약","대서양 헌장|파리 협정|독소 불가침 조약","베르사유","독일은 영토·모든 해외 식민지를 잃고 군비 축소, 막대한 배상금을 받아들였어요."],
+[1,183,"1920년 국제 분쟁의 평화적 해결을 위해 만든 국제기구는?","국제 연맹","국제 연합|코민테른|유럽 연합","","미국이 불참하고 군사적 제재 수단이 없다는 한계가 있었어요."],
+[1,184,"1905년 차르 니콜라이 2세가 개혁 요구 시위대를 무력 진압한 사건은?","피의 일요일 사건","3월 혁명|11월 혁명|톈안먼 사건","피의일요일",""],
+[1,184,"1917년 노동자·병사 대표들이 소비에트를 구성하고 차르 체제를 무너뜨려 임시 정부를 세운 혁명은?","3월 혁명","11월 혁명|프라하의 봄|68 운동","",""],
+[1,184,"레닌이 이끄는 볼셰비키가 임시 정부를 무너뜨리고 소비에트 정부를 세운 혁명은?","11월 혁명","3월 혁명|피의 일요일 사건|문화 대혁명","","최초의 사회주의 정부가 세워졌어요."],
+[1,184,"러시아어로 ‘다수파’라는 뜻으로, 사회주의 급진파를 가리키는 말은?","볼셰비키","소비에트|코민테른|홍위병","","소비에트는 ‘평의회(대표자 회의)’라는 뜻이에요."],
+[1,185,"레닌이 1919년 모스크바에서 결성해 세계의 공산당과 사회주의 운동을 이끈 조직은?","코민테른","코민포름|코메콘|볼셰비키","",""],
+[1,185,"레닌이 소규모 기업 활동과 자유로운 상거래를 허용하는 등 자본주의 요소를 일부 도입한 정책은?","신경제 정책(NEP)","뉴딜 정책|경제 개발 5개년 계획|마셜 계획","NEP|신경제정책",""],
+[1,185,"레닌의 뒤를 이어 경제 개발 5개년 계획을 추진하고 독재를 강화한 인물은?","스탈린","트로츠키|니콜라이 2세|고르바초프","","소련은 1922년에 수립되었어요."],
+[1,186,"1919년 독일에서 20세 이상 남녀 보통 선거를 규정하고 국민이 대통령을 직접 뽑게 한 헌법은?","바이마르 헌법","베르사유 조약|민권법|대서양 헌장","바이마르","패전국 독일·오스트리아·헝가리·오스만 제국에서 제정이 무너지고 공화정이 들어섰어요."],
+[1,187,"1889년 파리에서 세계 노동자들이 정한 노동자의 날(5월 1일)은?","메이데이","현충일|광복절|수요일","노동절",""],
+[1,188,"1912년 영국 런던에서 에멀라인 팽크허스트가 조직해 여성 참정권 운동을 벌인 단체는?","서프러제트","그린피스|국경 없는 의사회|에델바이스 해적","여성사회정치연합",""],
+[1,187,"1936년 세계 최초로 주당 노동 시간을 40시간으로 정해 주 5일 근무제를 시작한 나라는?","프랑스","미국|영국|독일","",""],
+[2,190,"1929년 뉴욕 증권 시장 주가 폭락으로 시작되어 1930년대까지 세계 경제가 침체한 현상은?","대공황","석유 파동|블록 경제|신자유주의","",""],
+[2,190,"루스벨트 대통령이 국가가 경제에 적극적으로 개입하여 대공황을 극복하려 한 정책은?","뉴딜 정책","신경제 정책|블록 경제|마셜 계획","뉴딜","테네시강 유역 개발 등 공공사업, 사회 보장법 제정이 이루어졌어요."],
+[2,191,"영국·프랑스가 본국과 식민지를 묶고 수입품에 높은 관세를 매겨 대공황을 극복하려 한 방식은?","블록 경제","뉴딜 정책|자유 무역 협정|공정 무역","블록경제",""],
+[2,191,"1922년 이탈리아에서 정권을 잡은 무솔리니의 정당은?","파시스트당","나치당|볼셰비키|국민당","",""],
+[2,191,"대공황을 계기로 1933년 독일에서 정권을 차지한 히틀러의 정당은?","나치당","파시스트당|공산당|노동당","나치","베르사유 조약 폐기를 내세우고 유대인을 박해했어요."],
+[2,191,"국가 전체의 이익을 내세워 개인의 삶을 통제하는 정치 체제는?","전체주의","민주주의|자유주의|제국주의","","이탈리아 파시즘, 독일 나치즘, 일본 군국주의가 대표적이에요."],
+[2,191,"일본에서 군부가 중심이 되어 강화하면서 만주 사변(1931)을 일으킨 체제는?","군국주의","파시즘|사회주의|신자유주의","",""],
+[2,192,"1937년 독일·이탈리아·일본이 소련과 코민테른에 대항하려고 맺은 협정은?","방공 협정","불가침 조약|대서양 헌장|3국 협상","방공협정","독일과 이탈리아가 이룬 ‘추축’이 일본으로 이어졌어요."],
+[2,192,"제2차 세계 대전은 독일이 어느 나라를 침공하면서 시작되었나?","폴란드","체코슬로바키아|오스트리아|프랑스","","독일은 먼저 소련과 불가침 조약을 맺었어요(1939)."],
+[2,193,"독일에 점령된 프랑스를 대신해 영국에 임시 정부를 세우고 항전을 이어 간 인물은?","드골","처칠|루스벨트|무솔리니","","영국은 처칠의 지휘 아래 맞섰어요."],
+[2,193,"1941년 일본이 하와이 진주만의 미군 기지를 기습하면서 시작된 전쟁은?","아시아·태평양 전쟁","중일 전쟁|6·25 전쟁|러일 전쟁","태평양전쟁|아시아태평양전쟁",""],
+[2,193,"1942년 미국이 일본군에 승리를 거둔 해전은?","미드웨이 해전","살라미스 해전|트라팔가르 해전|한산도 대첩","미드웨이",""],
+[2,193,"소련이 독일군을 물리친 전투(1942.8.~1943.2.)는?","스탈린그라드 전투","베르됭 전투|솜 전투|갈리폴리 전투","스탈린그라드",""],
+[2,193,"1944년 미국·영국 중심의 연합군이 성공해 프랑스를 해방시킨 작전은?","노르망디 상륙 작전","인천 상륙 작전|무제한 잠수함 작전|미드웨이 해전","노르망디",""],
+[2,194,"나치 독일의 규율 강요에 저항하며 반나치 활동을 한 청소년 모임은?","에델바이스 해적","히틀러 청소년단|독일 소녀 동맹|홍위병","에델바이스해적",""],
+[3,196,"나치 독일이 유럽 전역에서 유대인을 조직적으로 학살한 사건은?","홀로코스트","난징 대학살|T4 프로그램|문화 대혁명","","폴란드의 아우슈비츠 수용소가 대표적이에요."],
+[3,196,"1937년 일본군이 중국에서 수십만 명의 중국인을 학살한 사건은?","난징 대학살","5·4 운동|톈안먼 사건|만주 사변","난징대학살",""],
+[3,196,"만주에서 조선인과 중국인 등을 대상으로 생체 실험을 한 일본군 부대는?","731 부대","관동군|홍위병|나치 친위대","731",""],
+[3,197,"제2차 세계 대전 중 민간인 피해를 낳은 폭격으로, 미국과 영국이 독일 도시에 한 것은?","드레스덴 폭격","런던 대공습|진주만 공습|베르됭 전투","드레스덴","독일군은 영국에 런던 대공습을 했어요."],
+[3,200,"제2차 세계 대전 후 독일에서 나치 전쟁 범죄자들을 처벌한 재판은?","뉘른베르크 재판","극동 국제 군사 재판|아이히만 재판|파리 강화 회의","뉘른베르크",""],
+[3,200,"1946년 도쿄에서 열려 일본 전범을 A·B·C급으로 나눠 처벌한 재판은?","극동 국제 군사 재판","뉘른베르크 재판|파리 강화 회의|카이로 회담","도쿄재판","히로히토 천황 등은 재판 대상에서 빠졌어요."],
+[3,200,"1961년 이스라엘 법정에 기소된 홀로코스트의 실무 책임자는?","아이히만","괴벨스|히틀러|헤시 타프트","",""],
+[3,201,"1941년 영국과 미국 정상이 영토 확장 중단, 민족 자결, 군비 축소 등을 발표한 것은?","대서양 헌장","베르사유 조약|평화 10원칙|트루먼 독트린","대서양헌장",""],
+[3,201,"1945년 51개국 대표가 모여 만들고, 안전 보장 이사회를 둔 국제기구는?","국제 연합(UN)","국제 연맹|북대서양 조약 기구|세계 무역 기구","국제연합|UN|유엔","1950년 6·25 전쟁 때 처음으로 유엔군을 파견했어요."],
+[3,202,"1992년 1월부터 매주 수요일 일본군 ‘위안부’ 피해자의 명예와 인권 회복을 요구하는 집회는?","수요 시위","금요 행동|68 운동|메이데이","수요시위|수요집회","일본인들은 2007년부터 ‘금요 행동’을 열고 있어요."],
+[3,204,"베를린 길바닥 곳곳에 박해받은 유대인의 정보를 새겨 둔 추모 동판은?","슈톨퍼슈타인(걸림돌)","야드바셈|홀로코스트 메모리얼|안네 프랑크의 집","걸림돌|슈톨퍼슈타인",""],
+[4,206,"제1차 세계 대전 중 일본이 중국에 강요해 산둥반도의 독일 이권을 차지한 요구는?","21개조 요구","14개조 평화 원칙|평화 5원칙|베르사유 조약","21개조",""],
+[4,206,"1919년 베이징 학생들이 톈안먼 광장에서 ‘21개조 요구 철폐’를 외친 운동은?","5·4 운동","3·1 운동|6·10 만세 운동|톈안먼 사건","5.4운동|54운동|오사운동",""],
+[4,207,"1924년 ‘군벌과 제국주의 타도’를 위해 중국 국민당과 중국 공산당이 손잡은 것은?","제1차 국공 합작","제2차 국공 합작|대장정|국공 내전","1차국공합작","국민당은 쑨원 중심, 공산당은 1921년 결성되었어요."],
+[4,207,"쑨원 사망 후 중국 국민당을 이끌며 군벌을 무너뜨리고 중국을 통일한 인물은?","장제스","마오쩌둥|덩샤오핑|위안스카이","",""],
+[4,207,"국민당의 탄압을 피해 마오쩌둥의 중국 공산당이 옌안으로 근거지를 옮긴 이동은?","대장정","소금 행진|북벌|문화 대혁명","",""],
+[4,207,"1937년 일본의 침략에 맞서 국민당과 공산당이 다시 힘을 합친 것은?","제2차 국공 합작","제1차 국공 합작|대장정|5·4 운동","2차국공합작",""],
+[4,207,"인도의 간디가 영국 상품 불매, 납세 거부 등으로 벌인 운동은?","비폭력·불복종 운동","5·4 운동|반영 운동|68 운동","비폭력불복종운동|비폭력불복종","1930년 ‘소금법 폐지’를 요구한 소금 행진도 그 하나예요."],
+[4,207,"간디에 이어 인도 국민 회의를 이끌며 완전한 독립을 요구한 인물은?","네루","진나|타고르|수카르노","","영국은 1935년 군사권·외교권을 뺀 각 주의 자치권을 넘겨주었어요."],
+[4,208,"1930년 베트남 공산당을 결성하고 베트남 독립운동을 이끈 인물은?","호찌민","수카르노|네루|무스타파 케말","",""],
+[4,208,"네덜란드의 지배를 받던 인도네시아에서 인도네시아 국민당을 결성한 인물은?","수카르노","호찌민|간디|나세르","",""],
+[4,210,"1923년 제정을 폐지하고 튀르키예 공화국을 세운 인물은?","무스타파 케말","나세르|술레이만|간디","케말|아타튀르크","정치와 종교를 분리하고 문자·복장을 개혁했어요. ‘아타튀르크(튀르크인의 아버지)’라는 성을 받았어요."],
+[4,211,"1922년 영국이 수에즈 운하에 대한 권리를 유지하는 조건으로 독립을 인정한 나라는?","이집트","알제리|이라크|튀니지","",""],
+[4,209,"코민테른의 영향 속에 한국에서 민족 유일당 운동의 결과로 1927년 결성된 단체는?","신간회","의열단|한인 애국단|신민회","","1926년 6·10 만세 운동 때 사회주의자와 민족주의자가 협력했어요."],
+[5,216,"1947년 미국이 공산주의 확산을 막겠다며 발표한 선언은?","트루먼 독트린","닉슨 독트린|마셜 계획|대서양 헌장","트루먼",""],
+[5,216,"미국이 서유럽에 대규모 경제 원조를 제공해 소련의 영향력을 막으려 한 계획은?","마셜 계획","트루먼 독트린|뉴딜 정책|코메콘","마셜",""],
+[5,216,"소련이 마셜 계획에 맞서 만든 경제 상호 원조 회의는?","코메콘","코민포름|코민테른|바르샤바 조약 기구","","코민포름은 공산당 정보국이에요."],
+[5,216,"미국과 서유럽이 결성한 군사 동맹 체제는?","북대서양 조약 기구(NATO)","바르샤바 조약 기구|세계 무역 기구|유럽 연합","NATO|나토|북대서양조약기구","소련은 바르샤바 조약 기구를 만들었어요."],
+[5,216,"미국 중심 자본주의 진영과 소련 중심 공산주의 진영이 무력 충돌 없이 대립한 상태는?","냉전","열전|총력전|참호전","","무력을 쓰는 전쟁은 ‘열전’이라고 해요."],
+[5,217,"1948년 소련이 서베를린으로 통하는 도로와 철도를 막고 물자 공급을 끊은 사건은?","베를린 봉쇄","베를린 장벽 설치|쿠바 미사일 위기|프라하의 봄","",""],
+[5,217,"1961년 동독인의 서베를린 탈출을 막으려고 세운 냉전의 상징은?","베를린 장벽","철의 장막|만리장성|분리 장벽","","1989년 무너졌어요."],
+[5,217,"1949년 국공 내전에서 공산당이 승리하여 세운 나라는?","중화 인민 공화국","중화민국|타이완|몽골 인민 공화국","","장제스의 국민당은 타이완으로 밀려났어요."],
+[5,217,"1962년 미사일 기지 건설 문제로 미국과 소련이 핵전쟁 직전까지 간 사건은?","쿠바 미사일 위기","베를린 봉쇄|베트남 전쟁|중동 전쟁","쿠바",""],
+[5,219,"1947년 영국에서 독립하면서 종교 갈등으로 인도와 나뉜 이슬람교도 중심의 나라는?","파키스탄","방글라데시|스리랑카|미얀마","","뒤에 동파키스탄이 방글라데시로 독립했어요."],
+[5,218,"1948년 팔레스타인 지역에 유대인이 세운 나라는?","이스라엘","요르단|시리아|레바논","","주변 아랍 민족이 반발해 4차례 중동 전쟁이 일어났어요."],
+[5,218,"1956년 수에즈 운하의 국유화를 선포한 이집트의 지도자는?","나세르","무스타파 케말|수카르노|네루","",""],
+[5,218,"아프리카의 17개국이 독립하여 ‘아프리카의 해’로 불린 해는?","1960년","1945년|1955년|1975년","1960","알제리는 8년 전쟁 끝에 1962년 프랑스로부터 독립했어요."],
+[5,221,"자본주의·공산주의 어느 진영에도 가담하지 않는 비동맹 중립 노선 국가들을 부르는 말은?","제3세계","추축국|연합국|동맹국","제삼세계",""],
+[5,221,"1955년 인도네시아 반둥에서 29개국이 모여 「평화 10원칙」을 발표한 회의는?","아시아·아프리카 회의(반둥 회의)","파리 강화 회의|몰타 회담|카이로 회담","반둥회의|아시아아프리카회의|반둥","1954년 인도와 중국이 합의한 「평화 5원칙」이 바탕이에요."],
+[5,222,"1969년 미국이 아시아에서 군사 개입을 줄이겠다고 밝혀 냉전 완화를 이끈 선언은?","닉슨 독트린","트루먼 독트린|마셜 계획|먼로 선언","닉슨","미국은 베트남에서 철수하고 1979년 중국과 국교를 맺었어요."],
+[5,222,"1968년 체코슬로바키아의 민주화 운동이 소련 침공으로 중단된 사건은?","프라하의 봄","68 운동|톈안먼 사건|베를린 봉쇄","프라하의봄",""],
+[5,223,"1985년 소련 공산당 서기장이 되어 개혁·개방 정책을 펼친 인물은?","고르바초프","스탈린|레닌|옐친","","1989년 미국 부시 대통령과 몰타 회담에서 냉전 종식을 선언했어요."],
+[5,223,"1991년 소련이 해체되며 러시아 등이 포함되어 수립된 것은?","독립 국가 연합(CIS)","유럽 연합|바르샤바 조약 기구|코메콘","CIS|독립국가연합",""],
+[5,224,"동독과 서독이 분단 40여 년 만에 통일을 이룬 해는?","1990년","1989년|1991년|1993년","1990",""],
+[5,224,"1960년대 후반 마오쩌둥이 홍위병을 앞세워 일으킨 운동은?","문화 대혁명","대장정|5·4 운동|톈안먼 사건","문화대혁명",""],
+[5,224,"마오쩌둥 사망 뒤 ‘흑묘백묘론’을 내세우며 개혁·개방과 경제특구를 추진한 인물은?","덩샤오핑","마오쩌둥|장제스|쑨원","","1989년 민주화 시위를 무력 진압한 톈안먼 사건도 일어났어요."],
+[5,225,"유럽 공동체가 확대되어 1993년 출범하고 단일 화폐 유로화를 만든 기구는?","유럽 연합(EU)","유럽 경제 공동체|유럽 석탄 철강 공동체|북대서양 조약 기구","EU|유럽연합","ECSC(1952) → EEC → EC(1967) → EU(1993)"],
+[5,226,"노태우 정부가 소련(1990)·중국(1992)과 수교하며 펼친 외교는?","북방 외교","햇볕 정책|실리 외교|중립 외교","북방외교","1991년 남북한이 유엔에 동시 가입했어요."],
+[6,228,"1960년대 베트남 전쟁을 계기로 전 세계로 퍼진 전쟁 반대 운동은?","반전 평화 운동","민권 운동|68 운동|환경 운동","반전운동|반전평화운동","1973년 미군이 베트남에서 철수하는 데 영향을 주었어요."],
+[6,228,"2001년 미국 뉴욕 세계 무역 센터가 무너진 자살 테러는?","9·11 테러","파리 테러|이라크 전쟁|시리아 내전","911테러|9.11","미국은 아프가니스탄에 이어 이라크와 전쟁(2003)을 벌였어요."],
+[6,228,"대량 살상 무기 확산을 막으려고 국제 사회가 맺은 대표적 협약은?","핵 확산 금지 조약(NPT)","교토 의정서|파리 협정|대서양 헌장","NPT|핵확산금지조약",""],
+[6,230,"‘나에게는 꿈이 있습니다’ 연설로 흑인 민권 운동을 이끈 인물은?","마틴 루서 킹","넬슨 만델라|베티 프리단|링컨","마틴루서킹|킹목사","그 결과 1964년 민권법이 제정되었어요."],
+[6,230,"남북 전쟁 이후 미국 남부에서 흑인과 백인의 시설을 분리해 차별을 합법화한 법은?","짐 크로 법","민권법|아파르트헤이트|비상사태법","짐크로법",""],
+[6,230,"남아프리카 공화국 백인 정부의 인종 분리 정책은?","아파르트헤이트","짐 크로 법|홀로코스트|블록 경제","","넬슨 만델라가 저항했고 뒤에 대통령이 되었어요."],
+[6,231,"1968년 프랑스에서 대학의 조치에 저항한 학생 시위로 시작해 세계로 퍼진 운동은?","68 운동","프라하의 봄|5·4 운동|메이데이","68운동","파리 낭테르 대학교에서 시작되었어요."],
+[6,231,"1970년대 에스파냐 국민이 맞서 싸운 독재 정권은?","프랑코 정권","무솔리니 정권|나치 정권|드골 정부","프랑코",""],
+[6,232,"아랍 산유국이 석유 공급을 줄여 가격이 폭등하며 1970년대 세계 경제를 흔든 사건은?","석유 파동","대공황|외환 위기|블록 경제","오일쇼크|석유파동",""],
+[6,232,"『여성의 신비』(1963)를 써서 남녀평등을 주장한 미국의 여성 운동가는?","베티 프리단","에멀라인 팽크허스트|그레타 툰베리|안네 프랑크","베티프리단",""],
+[6,232,"1968년 영국 포드 공장 여성 미싱사들의 파업으로 1970년 제정된 법은?","동일 임금법","민권법|성차별 금지법|사회 보장법","동일임금법",""],
+[6,234,"1992년 브라질 국제 연합 환경 개발 회의에서 발표된 선언은?","리우 선언","교토 의정서|파리 협정|평화 10원칙","환경과 개발에 관한 리우 선언|리우선언",""],
+[6,235,"선진국과 개발 도상국 모두 온실가스 감축 의무를 정해 이행하기로 한 2015년 협정은?","파리 협정","교토 의정서|리우 선언|베르사유 조약","파리협정","「교토 의정서」는 실효성 문제와 갈등이 있었어요."],
+[6,235,"수백만 회원이 해양 오염, 생태계 파괴를 막기 위해 활동하는 국제 민간 환경 단체는?","그린피스","국경 없는 의사회|유니세프|코민테른","",""],
+[7,238,"교통·통신 발달로 국가 간 상호 의존성이 높아져 세계가 하나의 체계로 묶이는 흐름은?","세계화","냉전|제국주의|블록 경제","",""],
+[7,238,"영국 대처와 미국 레이건이 정부 개입을 줄이고 민영화·복지 축소를 추진한 정책은?","신자유주의 정책","뉴딜 정책|신경제 정책|블록 경제","신자유주의","빈부 격차 확대, 공공 서비스 질 저하라는 부작용도 있었어요."],
+[7,239,"1995년 출범하여 자유 무역을 확대하고 무역 분쟁을 조정하는 국제기구는?","세계 무역 기구(WTO)","국제 연합|유럽 연합|국제 연맹","WTO|세계무역기구",""],
+[7,239,"특정 국가 간에 관세를 없애 자유 무역을 확대하는 협정은?","자유 무역 협정(FTA)","핵 확산 금지 조약|파리 협정|평화 5원칙","FTA|자유무역협정",""],
+[7,239,"세계 각지에 자회사나 지사를 두고 연구·생산·판매 활동을 하는 기업은?","다국적 기업","공기업|국영 기업|협동조합","다국적기업",""],
+[7,239,"동남아시아 국가들이 만든 지역 경제 협력체는?","ASEAN(동남아시아 국가 연합)","APEC|EU|NAFTA","ASEAN|아세안|동남아시아국가연합",""],
+[7,241,"생산자가 노동에 대한 정당한 대가를 받도록 하는 무역 형태는?","공정 무역","자유 무역|보호 무역|블록 경제","공정무역",""],
+[7,240,"세계화로 자유 무역이 확대되면서 개발 도상국에 불리하게 나타난 문제는?","국가 간 빈부 격차 확대","인구 감소|냉전 심화|식민지 확대","빈부격차",""],
+[7,241,"무력 분쟁, 전염병, 재해 등으로 위협받는 사람들을 돕는 국제 인도주의 의료 구호 단체는?","국경 없는 의사회","그린피스|세계 자연 기금|서프러제트","국경없는의사회",""]
+];
+// 순서 맞추기: [단원, 쪽, 제목, [[사건, 시기], ...] (옳은 순서)]
+const O=[
+[1,180,"제1차 세계 대전의 흐름",[["사라예보 사건","1914"],["미국의 참전","1917"],["베르사유 조약 체결","1919"],["국제 연맹 창설","1920"]]],
+[1,184,"러시아 혁명과 소련의 수립",[["피의 일요일 사건","1905"],["3월 혁명, 임시 정부 수립","1917. 3."],["11월 혁명, 소비에트 정부 수립","1917. 11."],["소련 수립","1922"]]],
+[2,190,"대공황과 전체주의의 등장",[["이탈리아, 무솔리니 집권","1922"],["대공황 발생","1929"],["만주 사변","1931"],["독일, 히틀러 집권","1933"]]],
+[2,192,"제2차 세계 대전의 전개",[["독일의 폴란드 침공","1939. 9."],["일본의 진주만 공습","1941. 12."],["스탈린그라드 전투","1942. 8.~1943. 2."],["노르망디 상륙 작전","1944. 6."],["일본의 무조건 항복","1945. 8."]]],
+[3,200,"평화를 위한 노력",[["국제 연맹 창설","1920"],["대서양 헌장 발표","1941"],["국제 연합(UN) 창설","1945"],["극동 국제 군사 재판","1946"]]],
+[4,206,"중국의 민족 운동",[["5·4 운동","1919"],["중국 공산당 결성","1921"],["제1차 국공 합작","1924"],["제2차 국공 합작","1937"]]],
+[4,208,"아시아·아프리카의 민족 운동",[["이집트 독립","1922"],["튀르키예 공화국 수립","1923"],["베트남 공산당 결성","1930"],["인도, 자치권 획득","1935"]]],
+[5,216,"냉전 체제의 형성과 확산",[["트루먼 독트린 발표","1947"],["중화 인민 공화국 수립","1949"],["6·25 전쟁 발발","1950"],["베를린 장벽 설치","1961"]]],
+[5,221,"냉전의 완화와 해체",[["반둥 회의","1955"],["쿠바 미사일 위기","1962"],["닉슨 독트린 발표","1969"],["몰타 회담, 냉전 종식 선언","1989"],["소련 해체","1991"]]],
+[5,225,"유럽의 통합",[["유럽 석탄 철강 공동체(ECSC)","1952"],["유럽 경제 공동체(EEC)","ECSC 이후"],["유럽 공동체(EC)","1967"],["유럽 연합(EU)","1993"]]],
+[5,226,"냉전 해체와 한국의 북방 외교",[["서울 올림픽 개최","1988"],["한국·소련 수교","1990"],["남북한 유엔 동시 가입","1991"],["한국·중국 수교","1992"]]],
+[6,228,"민주주의와 인권의 확산",[["『여성의 신비』 출간","1963"],["미국, 민권법 제정","1964"],["프랑스, 68 운동","1968"],["베트남에서 미군 철수","1973"],["9·11 테러","2001"]]],
+[6,234,"환경을 지키기 위한 국제 협약",[["리우 선언","1992"],["교토 의정서","리우 선언 이후"],["파리 협정","2015"]]],
+[7,238,"세계 경제의 변화",[["두 차례 석유 파동","1970년대"],["영국·미국의 신자유주의 정책","1980년대"],["세계 무역 기구(WTO) 출범","1995"]]]
+];
+// 개념 노트: 단원별 [용어, 시기, 뜻]
+const N={
+1:[["3국 동맹 / 3국 협상","","독일·오스트리아·헝가리·이탈리아 / 영국·프랑스·러시아의 대립"],["범게르만주의 / 범슬라브주의","","게르만족 단결(독일 중심) / 슬라브족 단결(러시아 중심) 주장의 대립"],["사라예보 사건","1914","세르비아계 청년이 오스트리아·헝가리 황태자 부부 암살 → 제1차 세계 대전 발발"],["참호전 · 총력전","","구덩이 속 장기전 / 나라 안팎의 인적·물적 자원을 모두 동원, 신무기(기관총·탱크·독가스) 등장"],["무제한 잠수함 작전 · 치머만 전보 사건","1917","독일의 선박 격침, 멕시코에 보낸 비밀 전보 → 미국이 연합국으로 참전"],["민족 자결주의","","윌슨의 14개조 평화 원칙. 각 민족이 정치적 운명을 스스로 결정"],["베르사유 조약 · 베르사유 체제","1919","파리 강화 회의. 독일은 영토·모든 식민지 상실, 군비 축소, 막대한 배상금"],["국제 연맹","1920","국제 분쟁의 평화적 해결 기구. 한계: 미국 불참, 군사적 제재 수단 없음"],["피의 일요일 사건","1905","차르 니콜라이 2세가 개혁 요구 시위를 무력 진압"],["3월 혁명 / 11월 혁명","1917","소비에트 구성, 임시 정부 수립 / 레닌의 볼셰비키가 소비에트 정부 수립"],["신경제 정책(NEP)","","레닌이 자본주의 요소(소규모 기업, 자유 상거래)를 일부 도입"],["소련 수립 · 스탈린","1922","소비에트 사회주의 공화국 연방. 스탈린은 경제 개발 5개년 계획, 독재 강화"],["코민테른","1919","모스크바에서 결성된 공산주의 조직. 각국 공산당·민족 해방 운동 지원"],["바이마르 헌법","1919","독일 공화국. 국민이 대통령 직접 선출, 20세 이상 남녀 보통 선거, 노동자 권리 보장"],["여성 참정권 · 노동자 권리","","총력전 속 여성의 사회 참여 → 참정권 확대 / 메이데이(1889), 노동조합 결성·파업권 보장"]],
+2:[["대공황","1929","뉴욕 증권 시장 주가 폭락 → 기업·은행 파산, 대량 실업, 세계로 확산"],["뉴딜 정책","","미국 루스벨트. 국가가 경제에 적극 개입(공공사업, 사회 보장법)"],["블록 경제","","영국·프랑스. 본국과 식민지를 묶고 수입품에 높은 관세"],["전체주의","","국가 전체 이익을 내세워 개인 통제. 이탈리아 파시즘, 독일 나치즘, 일본 군국주의"],["무솔리니 · 히틀러 · 일본 군부","1922 · 1933 · 1931","파시스트당 집권 / 나치당 집권(유대인 박해) / 만주 사변으로 대륙 침략"],["추축 · 방공 협정","1937","독일·이탈리아의 결속, 일본과 소련·코민테른에 대항하는 협정"],["제2차 세계 대전 발발","1939","독소 불가침 조약 후 독일의 폴란드 침공 → 영국·프랑스 선전 포고"],["아시아·태평양 전쟁","1941","미국의 석유 수출 금지 → 일본의 하와이 진주만 기습"],["전세 역전","1942~1944","미드웨이 해전, 스탈린그라드 전투, 이탈리아 항복(1943), 노르망디 상륙 작전(1944)"],["전쟁 종결","1945","독일 항복(5월) → 원자 폭탄 투하, 일본 무조건 항복(8월)"]],
+3:[["전쟁 범죄","","전쟁에 관한 국제법 위반, 민간인 공격·포로 학대 등 비인도적 행위"],["홀로코스트","","나치 독일의 유대인 학살(아우슈비츠 수용소). 집시·장애인 등도 희생"],["난징 대학살 · 731 부대","1937","일본군의 중국인 학살 / 만주에서 생체 실험"],["일본군 ‘위안부’ · 강제 동원","","점령지에 위안소 설치, 여성 인권 유린 / 식민지 주민을 노동·전쟁에 강제 동원"],["런던 대공습 · 드레스덴 폭격","","후방 민간인의 큰 희생. 군인보다 민간인 피해가 더 큰 전쟁"],["뉘른베르크 재판","1945","나치 독일 전범 처벌"],["극동 국제 군사 재판","1946","도쿄. A·B·C급 전범 재판. 히로히토 천황 등은 제외"],["대서양 헌장","1941","영국·미국 정상. 영토 확장 중단, 민족 자결, 군비 축소"],["국제 연합(UN)","1945","51개국, 안전 보장 이사회·평화 유지군. 6·25 때 첫 유엔군 파견"],["기억과 성찰","","수요 시위(1992~), 금요 행동, 독일의 사과·보상, 기념관(야드바셈, 슈톨퍼슈타인)"]],
+4:[["21개조 요구","","일본이 중국에 강요. 산둥반도의 독일 이권 차지"],["5·4 운동","1919","파리 강화 회의 결정에 반발한 베이징 학생 시위 → 전국 민족 운동"],["제1차 국공 합작","1924","쑨원의 국민당 + 공산당(1921 결성). 군벌·제국주의 타도"],["장제스 · 대장정","","국민당의 중국 통일과 공산당 탄압 / 마오쩌둥의 공산당이 옌안으로 이동"],["제2차 국공 합작","1937","중일 전쟁에 맞서 다시 협력"],["간디 · 비폭력·불복종 운동","","영국 상품 불매, 납세 거부, 소금 행진(1930). 영국이 1935년 각 주 자치권 부여"],["호찌민","1930","베트남 공산당 결성, 프랑스에 맞선 독립운동"],["수카르노","","인도네시아 국민당 결성, 네덜란드에 저항"],["무스타파 케말","1923","튀르키예 공화국 수립. 정교 분리, 문자·복장 개혁, ‘아타튀르크’"],["서아시아·아프리카","1922","이라크 독립, 사우디아라비아 통일 왕국 / 이집트 독립(수에즈 운하 권리는 영국 유지)"],["한국의 민족 유일당 운동","1926 · 1927","6·10 만세 운동에서 협력 → 신간회 창립"]],
+5:[["냉전","","미국 중심 자본주의 진영과 소련 중심 공산주의 진영의 무력 없는 대립(무력 전쟁은 열전)"],["트루먼 독트린 · 마셜 계획","1947","공산주의 확산 저지 선언 / 서유럽 대규모 경제 원조"],["코민포름 · 코메콘","","소련의 대응: 공산당 정보국 / 경제 상호 원조 회의"],["NATO vs 바르샤바 조약 기구","","미국·서유럽 군사 동맹 vs 공산 진영 군사 동맹"],["베를린 봉쇄 · 베를린 장벽","1948 · 1961","서베를린 봉쇄 → 독일 동서 분단 / 냉전의 상징"],["냉전 속 열전","","중화 인민 공화국(1949), 6·25 전쟁(1950), 베트남 전쟁(미국 1964 본격 참전, 1975 통일)"],["쿠바 미사일 위기","1962","미·소 핵전쟁 직전, 소련의 미사일 철수로 해소"],["아시아의 독립","","인도·파키스탄 분리(1947), 동파키스탄 → 방글라데시, 필리핀, 미얀마, 인도네시아"],["서아시아·아프리카의 독립","","이스라엘 건국(1948)과 중동 전쟁, 나세르의 수에즈 운하 국유화(1956), 아프리카의 해(1960), 알제리(1962)"],["제3세계 · 반둥 회의","1955","비동맹 중립 노선. 평화 5원칙(1954) → 평화 10원칙"],["냉전 완화","","다극 체제, 닉슨 독트린(1969), 미·중 수교(1979), 프라하의 봄(1968)"],["냉전 해체","1989~1991","고르바초프 개혁·개방 → 몰타 회담(1989), 독일 통일(1990), CIS 수립·소련 해체(1991)"],["중국의 변화","","문화 대혁명(홍위병) → 덩샤오핑 개혁·개방(흑묘백묘론, 경제특구), 톈안먼 사건(1989)"],["유럽 통합","","ECSC(1952) → EEC → EC(1967) → EU(1993), 유로화"],["북방 외교","1988~1992","노태우 정부. 소련·중국 수교, 남북한 유엔 동시 가입(1991)"]],
+6:[["반전 평화 운동","1960년대","쿠바 미사일 위기·베트남 전쟁 계기 → 미군 철수(1973)에 영향"],["국제 분쟁과 해결","","9·11 테러(2001), 이라크 전쟁(2003), 난민 / 핵 확산 금지 조약(NPT), 평화 유지군"],["흑인 민권 운동","1964","마틴 루서 킹, 짐 크로 법에 저항 → 민권법 제정"],["아파르트헤이트","","남아프리카 공화국 인종 분리 정책. 넬슨 만델라가 저항, 뒤에 대통령"],["68 운동","1968","프랑스 학생 시위에서 시작, 기성세대·국가 권력에 저항"],["민주화 운동","","멕시코(1968), 에스파냐 프랑코 독재에 저항(1970년대), 동유럽(1980년대)"],["노동 운동","","석유 파동(1970년대) → 1980년대 보수 정부의 파업 제한·복지 축소"],["여성 운동","","베티 프리단 『여성의 신비』(1963), 영국 동일 임금법(1970)·성차별 금지법"],["환경 문제","","지구 온난화, 사막화(아랄해), 보팔 가스 누출(1984), 미세 먼지"],["환경 협약","1992 · 2015","리우 선언 → 교토 의정서 → 파리 협정(선진국·개도국 모두 감축 의무)"],["민간 환경 운동","","그린피스, 세계 자연 기금(WWF), 그레타 툰베리"]],
+7:[["세계화","","국가 간 상호 의존성이 높아져 세계가 하나의 체계로 묶이는 흐름. 1990년대 급속 진행"],["신자유주의","1980년대","영국 대처·미국 레이건. 정부 개입·규제 축소, 민영화, 복지 축소(작은 정부)"],["WTO · FTA","1995","세계 무역 기구 출범 / 특정 국가 간 관세 철폐 협정"],["지역 경제 협력체","","EU, APEC, ASEAN, NAFTA 등"],["다국적 기업","","세계 각지에 자회사를 두고 생산·판매"],["세계화의 성과","","사람·상품·자본·정보 이동 자유, 문화 확산(케이 컬처), 보편적 가치 공유"],["세계화의 문제","","국가 간 빈부 격차 확대, 고유문화 쇠퇴"],["해결 노력","","경제 원조·기술 이전, 공정 무역, 국경 없는 의사회, 세계 시민으로서 공존"]]
+};
+const L="가나다라마바";
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().replace(/[\s·.\-「」『』()（）,]/g,"");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const stem=q=>q.replace(/\s*[은는]?\?$/,"");
+const TAGS=[["인물",/인물|지도자|운동가/],["기구",/기구|단체|조직|모임|부대|정당|협력체|공동체/],["약속",/조약|선언|협정|헌장|헌법|법|원칙|독트린|계획|요구|정책|방식|체제|외교|협약|의정서/],["사건",/사건|전쟁|전투|혁명|운동|작전|학살|테러|봉쇄|위기|해전|재판|시위|폭격|파동|현상|흐름/]];
+const TAG=D.map(d=>{const t=stem(d[2]).slice(-10);for(const[n,r] of TAGS)if(r.test(t))return n;return "용어"});
+const STOP=/^(다음|무엇|어느|나라|인물|사건|위해|하는|있는|만든|세운|결성|발표|이끈|정책|운동|조약|것은|모두|이후|국가|세계|대전|제2차|제1차)$/;
+const TOK=D.map(d=>new Set((d[2]+" "+d[3]).split(/[^가-힣A-Za-z0-9]+/).map(w=>w.replace(/(으로|에서|에게|이|가|은|는|을|를|의|에|와|과|로|도)$/,"")).filter(w=>w.length>=2&&!STOP.test(w))));
+const sim=(a,b)=>{let s=D[a][0]===D[b][0]?3:Math.abs(D[a][0]-D[b][0])===1?1:0;if(TAG[a]===TAG[b])s+=2;for(const w of TOK[a])if(TOK[b].has(w))s+=1.5;return s};
+function revOpts(k){const pick=f=>shuf(D.map((_,j)=>j).filter(j=>j!==k&&D[j][3]!==D[k][3]&&f(j)));let o=pick(j=>TAG[j]===TAG[k]&&D[j][0]===D[k][0]);if(o.length<3)o=o.concat(pick(j=>TAG[j]===TAG[k]&&!o.includes(j)));if(o.length<3)o=o.concat(pick(j=>!o.includes(j)));return shuf([stem(D[k][2]),...o.slice(0,3).map(j=>stem(D[j][2]))])}
+const idOf=x=>(x.t==="o"?"o":"q")+x.k,fromId=s=>({t:s[0]==="o"?"o":"q",k:+s.slice(1)});
+const unitOf=x=>x.t==="o"?O[x.k][0]:D[x.k][0],pageOf=x=>x.t==="o"?O[x.k][1]:D[x.k][1];
+const prompt=x=>x.t==="o"?"일어난 순서대로 기호를 입력해 보세요: "+O[x.k][2]:x.t==="r"?`‘${D[x.k][3]}’에 대한 설명으로 옳은 것은?`:D[x.k][2];
+const orderText=k=>O[k][3].map(e=>`${e[0]}(${e[1]})`).join(" → ");
+function saOk(k,v){v=norm(v);if(!v)return false;const d=D[k];return [d[3],d[3].replace(/\(.*?\)/g,""),...(d[3].match(/\((.*?)\)/)||[]).slice(1),...d[5].split("|").filter(Boolean)].map(norm).includes(v)}
+// 오답 노트
+const wbGet=()=>store.get("hq-wb",{});
+function wbAdd(x){const w=wbGet(),id=idOf(x);w[id]={n:(w[id]?w[id].n:0)+1,t:Date.now()};store.set("hq-wb",w)}
+function wbDec(x){const w=wbGet(),id=idOf(x);if(!w[id])return;if(--w[id].n<=0)delete w[id];store.set("hq-wb",w)}
+function wbDel(id){const w=wbGet();delete w[id];store.set("hq-wb",w)}
+let sel=new Set(store.get("hq-units",[1,2,3,4,5,6,7])),mode="mc",deck=[],i=0,score=0,wrong=[],done=false,flipped=false,cur={},hideDef=false,ctx="normal",stack=[],exam=null,timer=null,exN=25,exM=30;
+if(!sel.size)sel=new Set([1,2,3,4,5,6,7]);
+$("#units").innerHTML=US.slice(1).map((n,k)=>`<button class="chip" data-u="${k+1}" aria-pressed="${sel.has(k+1)}">${n}</button>`).join("");
+$("#units").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const u=+b.dataset.u;if(sel.has(u)){if(sel.size>1)sel.delete(u)}else sel.add(u);document.querySelectorAll(".chip[data-u]").forEach(c=>c.setAttribute("aria-pressed",sel.has(+c.dataset.u)));store.set("hq-units",[...sel]);if(mode==="ex"&&exam&&exam.state==="taking")return;stack=[];ctx="normal";go()});
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{const prev=mode;mode=t.dataset.mode;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===t));
+ const keep=ctx==="normal"&&["mc","sa","fc"].includes(prev)&&["mc","sa","fc"].includes(mode)&&deck.length&&i<deck.length;stack=[];ctx="normal";keep?render():go()}));
+$("#restart").addEventListener("click",()=>{stack=[];ctx="normal";go()});
+function go(){const special=["nt","wb","ex"].includes(mode);$("#restart").hidden=special;$(".key").hidden=special;
+ if(mode==="nt")return notes();if(mode==="wb")return wbView();if(mode==="ex")return examView();
+ const q=D.map((_,k)=>({t:"q",k})).filter(x=>sel.has(D[x.k][0])),o=O.map((_,k)=>({t:"o",k})).filter(x=>sel.has(O[x.k][0]));
+ run(shuf(mode==="or"?o:q.concat(o)),"normal")}
+function run(list,c,back){if(back)stack.push(back);deck=list;i=0;score=0;wrong=[];ctx=c;$(".key").hidden=false;render();$("#card").scrollIntoView({block:"nearest"})}
+function here(){const d=deck,ii=i+1,s=score,w=wrong,c=ctx;return ()=>{deck=d;i=ii;score=s;wrong=w;ctx=c;render()}}
+function simDeck(x){if(x.t==="o"){const u=O[x.k][0];const os=O.map((_,k)=>k).filter(k=>k!==x.k).sort((a,b)=>Math.abs(O[a][0]-u)-Math.abs(O[b][0]-u)||Math.random()-.5).slice(0,3).map(k=>({t:"o",k}));return os.concat(shuf(D.map((_,k)=>k).filter(k=>D[k][0]===u)).slice(0,2).map(k=>({t:"r",k})))}
+ const k=x.k,near=D.map((_,j)=>j).filter(j=>j!==k).map(j=>[j,sim(k,j)+Math.random()]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([j],n)=>({t:n%2?"r":"q",k:j}));
+ return [{t:x.t==="r"?"q":"r",k},...near]}
+function simMany(list){const seen=new Set(list.map(idOf)),out=[];for(const x of list)for(const y of simDeck(x)){const id=y.t+y.k;if(!seen.has(id)){seen.add(id);out.push(y)}}return shuf(out).slice(0,15)}
+const qm=()=>["mc","sa","fc"].includes(mode)?mode:"mc";
+const BADGE={similar:"유사유형 연습",wb:"오답 다시 풀기",retry:"틀린 문제 다시 풀기"};
+function head(x){return `<div class="meta"><span>${BADGE[ctx]?`<span class="badge">${BADGE[ctx]}</span> `:""}${esc(US[unitOf(x)])} · ${pageOf(x)}쪽</span><span>${i+1} / ${deck.length} · 맞힘 ${score}</span></div><div class="prog"><i style="width:${i/deck.length*100}%"></i></div><p class="q">${esc(prompt(x))}</p>`}
+function render(){done=false;flipped=false;cur={};const c=$("#card");
+ if(!deck.length){c.innerHTML=`<p class="q">고른 단원에는 이 방식의 문제가 없어요. 다른 단원을 켜 보세요.</p>`;return}
+ if(i>=deck.length)return endScreen();
+ const x=deck[i],d=x.t==="o"?null:D[x.k];
+ if(x.t==="o"){cur.evs=shuf(O[x.k][3].map((_,k)=>k));cur.right=O[x.k][3].map((_,j)=>L[cur.evs.indexOf(j)]).join("");const n=O[x.k][3].length;
+  c.innerHTML=head(x)+`<div class="evs">${cur.evs.map((e,j)=>`<button class="ev" data-j="${j}"><b>${L[j]}</b>${esc(O[x.k][3][e][0])}</button>`).join("")}</div>
+  <p class="hint">기호를 직접 쓰거나(예: ${L.slice(0,n).split("").reverse().join("")}), 사건을 순서대로 눌러 입력해요.</p>
+  <form class="row" id="f"><input class="inp" id="ans" autocomplete="off" placeholder="예: ${L.slice(0,n).split("").join("-")}" aria-label="순서 입력"><button type="button" class="ghost" id="clr">지우기</button><button class="btn">확인</button></form><div id="after"></div>`;
+  c.querySelectorAll(".ev").forEach(b=>b.onclick=()=>{if(done)return;const a=$("#ans"),v=a.value.replace(/[^가나다라마바]/g,""),l=L[+b.dataset.j];if(v.includes(l))return;a.value=(v+l).split("").join("-");mark()});
+  $("#ans").addEventListener("input",mark);$("#clr").onclick=()=>{$("#ans").value="";mark();$("#ans").focus()};
+  $("#f").onsubmit=e=>{e.preventDefault();order()};return}
+ if(x.t==="r"||qm()==="mc"){cur.opts=x.t==="r"?revOpts(x.k):shuf([d[3],...d[4].split("|")]);cur.right=x.t==="r"?stem(d[2]):d[3];
+  c.innerHTML=head(x)+`<div class="opts${x.t==="r"?" long":""}">${cur.opts.map((o,k)=>`<button class="opt" data-k="${k}">${k+1}. ${esc(o)}</button>`).join("")}</div><div id="after"></div>`;
+  c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));return}
+ if(qm()==="sa"){c.innerHTML=head(x)+`<form class="row" id="f"><input class="inp" id="ans" autocomplete="off" placeholder="정답을 써 보세요" aria-label="정답 입력"><button class="btn">확인</button></form><div id="after"></div>`;
+  $("#f").onsubmit=e=>{e.preventDefault();check()};$("#ans").focus();return}
+ c.innerHTML=head(x)+`<button class="flip hid" id="flip">눌러서 정답 확인</button><div id="after"></div>`;$("#flip").onclick=flip}
+function result(ok){const x=deck[i];if(ok){score++;if(ctx==="wb"||ctx==="retry")wbDel(idOf(x))}else{wrong.push(x);wbAdd(x)}}
+function acts(ok){return `<div class="row"><button class="btn alt" id="next">${i+1<deck.length?"다음 문제":"결과 보기"}</button><button class="${ok?"ghost":"btn red"}" id="sim">유사유형 풀기</button></div>`}
+function bindActs(){const x=deck[i];$("#next").onclick=next;$("#sim").onclick=()=>run(simDeck(x),"similar",here());$("#next").focus()}
+function finish(ok,html){done=true;result(ok);$("#after").innerHTML=html+acts(ok);bindActs()}
+function fbq(ok,ans,note){return `<div class="fb ${ok?"ok":"no"}"><b>${ok?"정답이에요!":"정답: "+esc(ans)}</b>${note?`<small>${esc(note)}</small>`:""}${ok?"":`<small>오답 노트에 저장했어요.</small>`}</div>`}
+function mark(){const v=$("#ans").value;document.querySelectorAll(".ev").forEach(b=>b.classList.toggle("used",v.includes(L[+b.dataset.j])))}
+function order(){if(done)return;const k=deck[i].k,v=$("#ans").value.replace(/[^가나다라마바]/g,""),n=O[k][3].length;
+ if(v.length!==n||new Set(v).size!==n){$(".hint").textContent=`기호 ${n}개를 겹치지 않게 모두 입력해 주세요.`;return}
+ const ok=v===cur.right;$("#ans").disabled=true;document.querySelectorAll(".ev").forEach(b=>b.disabled=true);
+ finish(ok,`<div class="fb ${ok?"ok":"no"}"><b>${ok?"정답이에요!":"정답: "+cur.right.split("").join(" → ")}</b><ol class="ans">${O[k][3].map(e=>`<li>${esc(e[0])}<span>${esc(e[1])}</span></li>`).join("")}</ol></div>`)}
+function pick(j){if(done)return;const x=deck[i],ok=cur.opts[j]===cur.right;document.querySelectorAll(".opt").forEach((b,m)=>{b.disabled=true;if(cur.opts[m]===cur.right)b.classList.add("ok");else if(m===j)b.classList.add("no")});
+ finish(ok,fbq(ok,x.t==="r"?cur.right:D[x.k][3],x.t==="r"?"정답 용어: "+D[x.k][3]+(D[x.k][6]?" · "+D[x.k][6]:""):D[x.k][6]))}
+function check(){if(done)return;const x=deck[i],raw=$("#ans").value;if(!norm(raw))return;const ok=saOk(x.k,raw);$("#ans").disabled=true;finish(ok,fbq(ok,D[x.k][3],D[x.k][6]));
+ if(!ok){const b=document.createElement("button");b.className="ghost";b.textContent="같은 뜻이에요, 맞은 걸로";b.onclick=()=>{score++;wrong.pop();wbDec(x);b.remove();$("#after .fb").className="fb ok"};$("#after .row").append(b)}}
+function flip(){if(flipped)return;flipped=true;const x=deck[i],d=D[x.k],f=$("#flip");f.classList.remove("hid");f.textContent=d[3];
+ $("#after").innerHTML=`${d[6]?`<div class="fb ok"><small>${esc(d[6])}</small></div>`:""}<div class="row"><button class="btn" id="know">알고 있었어요</button><button class="btn red" id="dont">아직 헷갈려요</button><button class="ghost" id="dsim">헷갈려요, 유사유형 풀기</button></div>`;
+ $("#know").onclick=()=>{result(true);next()};$("#dont").onclick=()=>{result(false);next()};$("#dsim").onclick=()=>{result(false);run(simDeck(x),"similar",here())}}
+function next(){i++;render()}
+function endScreen(){const n=deck.length,pct=Math.round(score/n*100),c=$("#card");
+ c.innerHTML=`<div class="end">${BADGE[ctx]?`<span class="badge">${BADGE[ctx]}</span>`:""}<div class="big">${score} / ${n}</div><p class="q">${pct>=90?"거의 다 외웠어요. 시험 준비 끝!":pct>=70?"좋아요. 틀린 것만 한 번 더 보면 완벽해요.":"틀린 문제를 다시 풀면서 외워 봐요."}</p>${wrong.length?`<p class="hint">틀린 ${wrong.length}문제는 오답 노트에 저장했어요.</p>`:""}
+ <div class="row" style="justify-content:center">${wrong.length?`<button class="btn red" id="redo">틀린 문제 다시 풀기</button><button class="btn" id="resim">틀린 문제 유사유형 풀기</button>`:""}${stack.length?`<button class="btn alt" id="back">원래 하던 곳으로 돌아가기</button>`:`<button class="btn alt" id="again">처음부터 새로 섞기</button>`}</div></div>`;
+ const w=wrong.slice();if(w.length){$("#redo").onclick=()=>run(shuf(w),"retry");$("#resim").onclick=()=>run(simMany(w),"similar")}
+ if(stack.length)$("#back").onclick=()=>stack.pop()();else $("#again").onclick=()=>{ctx="normal";go()}}
+// 오답 노트
+function wbView(){const w=wbGet(),ids=Object.keys(w).sort((a,b)=>w[b].t-w[a].t),c=$("#card");
+ if(!ids.length){c.innerHTML=`<div class="end"><p class="q">오답 노트가 비어 있어요.</p><p class="hint">퀴즈나 모의 시험에서 틀린 문제가 여기에 자동으로 모여요. 오답 다시 풀기에서 맞히면 지워져요.</p></div>`;return}
+ c.innerHTML=`<div class="nt"><div class="nt-top"><p class="q" style="margin:0">오답 노트 · ${ids.length}문제</p><div class="row"><button class="btn red" id="wa">오답 다시 풀기</button><button class="btn" id="ws">유사유형으로 풀기</button></div></div>
+ <p class="hint">오답 다시 풀기에서 맞힌 문제는 노트에서 지워져요. 모든 단원의 오답이 모여 있어요.</p>
+ <dl class="terms">${ids.map(id=>{const x=fromId(id),a=x.t==="o"?orderText(x.k):D[x.k][3];return `<div class="term"><dt>${esc(x.t==="o"?"순서: "+O[x.k][2]:D[x.k][2])}<small>${esc(US[unitOf(x)])} · ${pageOf(x)}쪽 · ${w[id].n}번 틀림</small></dt><dd>정답: <b>${esc(a)}</b><div class="row" style="margin-top:6px"><button class="ghost" data-sim="${id}">유사유형</button><button class="ghost" data-del="${id}">외웠어요, 지우기</button></div></dd></div>`}).join("")}</dl>
+ <div class="row" style="margin-top:14px"><button class="ghost" id="wc">오답 노트 비우기</button></div></div>`;
+ const list=()=>ids.map(fromId);
+ $("#wa").onclick=()=>run(shuf(list()),"wb",wbView);$("#ws").onclick=()=>run(simMany(list()),"similar",wbView);
+ c.querySelectorAll("[data-sim]").forEach(b=>b.onclick=()=>run(simDeck(fromId(b.dataset.sim)),"similar",wbView));
+ c.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{wbDel(b.dataset.del);wbView()});
+ $("#wc").onclick=e=>{if(e.target.dataset.sure){store.set("hq-wb",{});wbView()}else{e.target.dataset.sure=1;e.target.textContent="정말 비울까요? 한 번 더 누르세요"}}}
+// 모의 시험
+function examView(){$(".key").hidden=true;if(exam&&exam.state==="taking")return sheet();if(exam&&exam.state==="done")return showResult();setup()}
+function setup(){const h=store.get("hq-exams",[]),c=$("#card");
+ c.innerHTML=`<div class="ex"><p class="q" style="margin:0">모의 시험</p><p class="hint" style="margin:0">켜 둔 단원 ${sel.size}개에서 객관식, 설명 고르기, 빈칸 쓰기, 순서 맞추기를 섞어 냅니다. 다 풀고 제출하면 채점하고, 틀린 문제는 오답 노트에 저장해요.</p>
+ <div class="set"><span>문항 수</span>${[15,25,35].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${n===exN}">${n}문항</button>`).join("")}</div>
+ <div class="set"><span>제한 시간</span>${[0,15,30,45].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===exM}">${m?m+"분":"없음"}</button>`).join("")}</div>
+ <div class="row"><button class="btn" id="start">시험 시작</button></div>${h.length?`<p class="hint">최근 점수: ${h.map(r=>`${r.s}점 (${esc(r.d)})`).join(" · ")}</p>`:""}</div>`;
+ c.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{exN=+b.dataset.n;setup()});c.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{exM=+b.dataset.m;setup()});
+ $("#start").onclick=build}
+function build(){const qs=shuf(D.map((_,k)=>k).filter(k=>sel.has(D[k][0]))),os=shuf(O.map((_,k)=>k).filter(k=>sel.has(O[k][0])));
+ const no=Math.min(os.length,Math.max(1,Math.round(exN*.15))),nq=Math.min(qs.length,exN-no),items=[];
+ qs.slice(0,nq).forEach((k,j)=>{const r=j%5;if(r<3)items.push({x:{t:"q",k},kind:"mc",opts:shuf([D[k][3],...D[k][4].split("|")]),right:D[k][3]});else if(r===3){const o=revOpts(k);items.push({x:{t:"r",k},kind:"mc",opts:o,right:stem(D[k][2])})}else items.push({x:{t:"q",k},kind:"sa",right:D[k][3]})});
+ os.slice(0,no).forEach(k=>{const ev=shuf(O[k][3].map((_,j)=>j));items.push({x:{t:"o",k},kind:"or",evs:ev,right:O[k][3].map((_,j)=>L[ev.indexOf(j)]).join("")})});
+ const it=shuf(items);exam={items:it,ans:it.map(()=>""),state:"taking",start:Date.now(),limit:exM*60000};sheet()}
+function sheet(){const c=$("#card"),E=exam;
+ c.innerHTML=`<div class="exbar"><b id="clk"></b><span id="cnt" class="hint" style="margin:0"></span><button class="btn" id="sub">제출하기</button></div>
+ <ol class="exq">${E.items.map((it,n)=>{const x=it.x;let body="";
+  if(it.kind==="mc")body=`<div class="opts${x.t==="r"?" long":""}">${it.opts.map((o,m)=>`<button class="opt" data-n="${n}" data-o="${m}" aria-pressed="${E.ans[n]===o}">${m+1}. ${esc(o)}</button>`).join("")}</div>`;
+  else if(it.kind==="sa")body=`<input class="inp" data-n="${n}" autocomplete="off" placeholder="정답 쓰기" aria-label="${n+1}번 답">`;
+  else body=`<div class="evs">${it.evs.map((e,j)=>`<div class="ev"><b>${L[j]}</b>${esc(O[x.k][3][e][0])}</div>`).join("")}</div><input class="inp" data-n="${n}" autocomplete="off" placeholder="예: ${L.slice(0,it.evs.length).split("").join("-")}" aria-label="${n+1}번 순서">`;
+  return `<li class="exi"><p class="q">${n+1}. ${esc(prompt(x))}</p>${body}</li>`}).join("")}</ol>
+ <div id="subq"></div><div class="row"><button class="btn" id="sub2">제출하기</button></div>`;
+ c.querySelectorAll("input[data-n]").forEach(inp=>{inp.value=E.ans[+inp.dataset.n];inp.addEventListener("input",()=>{E.ans[+inp.dataset.n]=inp.value;count()})});
+ c.querySelectorAll(".opt[data-o]").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;E.ans[n]=E.items[n].opts[+b.dataset.o];c.querySelectorAll(`.opt[data-n="${n}"]`).forEach(o=>o.setAttribute("aria-pressed",o===b));count()});
+ $("#sub").onclick=$("#sub2").onclick=()=>submit(false);count();clearInterval(timer);timer=setInterval(tick,1000);tick()}
+function count(){const e=$("#cnt");if(e)e.textContent=`${exam.ans.filter(a=>a.trim()).length} / ${exam.items.length} 풀었어요`}
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+function tick(){if(!exam||exam.state!=="taking"){clearInterval(timer);return}const el=Date.now()-exam.start,k=$("#clk");
+ if(exam.limit){const r=exam.limit-el;if(k){k.textContent="남은 시간 "+mmss(r);k.classList.toggle("warn",r<60000)}if(r<=0)submit(true)}else if(k)k.textContent="걸린 시간 "+mmss(el)}
+function submit(force){const E=exam,empty=E.ans.filter(a=>!a.trim()).length;
+ if(!force&&empty){$("#subq").innerHTML=`<div class="fb no"><b>${empty}문제를 비웠어요.</b><small>빈 문제는 틀린 것으로 채점돼요.</small><div class="row" style="margin-top:8px"><button class="btn red" id="sure">그래도 제출하기</button></div></div>`;$("#sure").onclick=()=>submit(true);$("#subq").scrollIntoView({block:"center"});return}
+ clearInterval(timer);E.res=E.items.map((it,n)=>{const a=E.ans[n];if(it.kind==="mc")return a===it.right;if(it.kind==="sa")return saOk(it.x.k,a);return a.replace(/[^가나다라마바]/g,"")===it.right});
+ E.items.forEach((it,n)=>{if(!E.res[n])wbAdd(it.x)});E.time=Date.now()-E.start;E.state="done";
+ const ok=E.res.filter(Boolean).length;E.score=Math.round(ok/E.items.length*100);const d=new Date(),h=store.get("hq-exams",[]);h.unshift({s:E.score,d:`${d.getMonth()+1}/${d.getDate()}`});store.set("hq-exams",h.slice(0,5));
+ showResult();$("#card").scrollIntoView()}
+function showResult(){const E=exam,c=$("#card"),ok=E.res.filter(Boolean).length,wr=E.items.filter((_,n)=>!E.res[n]).map(it=>it.x);
+ const per={};E.items.forEach((it,n)=>{const u=unitOf(it.x);per[u]=per[u]||[0,0];per[u][1]++;if(E.res[n])per[u][0]++});
+ c.innerHTML=`<div class="end"><div class="big">${E.score}점</div><p class="q">${E.items.length}문제 중 ${ok}문제 정답 · 걸린 시간 ${mmss(E.time)}</p>
+ <div class="row" style="justify-content:center">${wr.length?`<button class="btn red" id="xr">틀린 ${wr.length}문제 다시 풀기</button><button class="btn" id="xs">틀린 문제 유사유형 풀기</button>`:""}<button class="btn alt" id="xn">새 시험 보기</button></div></div>
+ <h3 class="h3">단원별 정답률</h3><div class="urs">${Object.keys(per).sort().map(u=>{const[a,b]=per[u],p=Math.round(a/b*100);return `<div class="ur"><span>${esc(US[u])}</span><span class="tr"><i style="width:${p}%"></i></span><span>${a}/${b}</span></div>`}).join("")}</div>
+ <h3 class="h3">문제별 채점</h3><ol class="exq">${E.items.map((it,n)=>{const x=it.x,r=E.res[n],my=E.ans[n].trim()||"(빈칸)";const right=it.kind==="or"?it.right.split("").join(" → ")+" · "+orderText(x.k):it.right;
+  return `<li class="exi"><p class="q"><span class="mk ${r?"o":"x"}">${r?"O":"X"}</span> ${n+1}. ${esc(prompt(x))}</p>${r?`<p class="hint">정답: ${esc(right)}</p>`:`<div class="fb no"><b>정답: ${esc(right)}</b><small>내 답: ${esc(my)}</small>${x.t!=="o"&&D[x.k][6]?`<small>${esc(D[x.k][6])}</small>`:""}${x.t==="r"?`<small>정답 용어: ${esc(D[x.k][3])}</small>`:""}</div><div class="row" style="margin-top:8px"><button class="ghost" data-xs="${n}">이 문제 유사유형 풀기</button></div>`}</li>`}).join("")}</ol>`;
+ if(wr.length){$("#xr").onclick=()=>run(shuf(wr),"retry",showResult);$("#xs").onclick=()=>run(simMany(wr),"similar",showResult)}
+ $("#xn").onclick=()=>{exam=null;setup()};c.querySelectorAll("[data-xs]").forEach(b=>b.onclick=()=>run(simDeck(E.items[+b.dataset.xs].x),"similar",showResult))}
+function notes(){const memo=store.get("hq-memo",{}),us=[...sel].sort();
+ $("#card").innerHTML=`<div class="nt"><div class="nt-top"><span class="hint" style="margin:0">용어를 보고 뜻을 떠올린 뒤 확인해 보세요. 메모는 이 브라우저에 저장돼요.</span><button class="ghost" id="hd" aria-pressed="${hideDef}">${hideDef?"뜻 모두 보이기":"뜻 가리고 외우기"}</button></div>
+ <div class="${hideDef?"hide":""}" id="ntb">${us.map(u=>`<h2>${esc(U[u])}</h2><dl class="terms">${N[u].map(t=>`<div class="term"><dt>${esc(t[0])}${t[1]?`<small>${esc(t[1])}</small>`:""}</dt><dd>${esc(t[2])}</dd></div>`).join("")}</dl>
+ <textarea class="memo" data-u="${u}" placeholder="내 개념 노트: 헷갈리는 것, 외우는 요령을 적어 두세요" aria-label="${esc(US[u])} 메모">${esc(memo[u]||"")}</textarea><p class="saved" data-s="${u}"></p>`).join("")}</div></div>`;
+ $("#hd").onclick=()=>{hideDef=!hideDef;notes()};
+ $("#ntb").addEventListener("click",e=>{const dd=e.target.closest("dd");if(dd&&hideDef)dd.classList.toggle("show")});
+ document.querySelectorAll(".memo").forEach(t=>{let tm;t.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{const m=store.get("hq-memo",{});m[t.dataset.u]=t.value;store.set("hq-memo",m);const s=document.querySelector(`[data-s="${t.dataset.u}"]`);if(s)s.textContent="저장했어요"},400)})})}
+document.addEventListener("keydown",e=>{const tg=e.target.tagName;if(tg==="TEXTAREA"||(tg==="INPUT"&&!done))return;if($("#card .exbar"))return;
+ if(!done&&/^[1-4]$/.test(e.key)&&$("#card .opt[data-k]"))pick(+e.key-1);
+ else if(e.key==="Enter"&&done&&$("#next")&&tg!=="BUTTON"){e.preventDefault();next()}
+ else if((e.key===" "||e.key==="Enter")&&!flipped&&$("#flip")&&tg!=="BUTTON"){e.preventDefault();flip()}});
+$("#list").innerHTML=U.slice(1).map((n,k)=>`<h3>${esc(n)}</h3><ol>${D.filter(d=>d[0]===k+1).map(d=>`<li>${esc(d[2])} → <span>${esc(d[3])}</span> <em>${d[1]}쪽</em></li>`).join("")}${O.filter(o=>o[0]===k+1).map(o=>`<li>순서: ${esc(o[2])} → <span>${o[3].map(e=>esc(e[0])+"("+esc(e[1])+")").join(" → ")}</span> <em>${o[1]}쪽</em></li>`).join("")}</ol>`).join("");
+go();
+}
+</script>
+</body>
+</html>
