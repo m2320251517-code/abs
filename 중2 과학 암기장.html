@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중2 과학 암기장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험 전날 책상 위의 단정한 암기 노트, 군더더기 없이.
+   IDEA: 빨간 셀로판 시트로 핵심어를 가리고 외우는 그 노트.
+   PICTURE: 노트 자체가 그림 — 빨간 글씨 핵심어, 시트를 덮으면 붉은 띠로 가려짐.
+   COLOUR/TYPE: 흰 종이 + 먹색 글씨, 빨간 펜 #d62839, 형광 하늘 #2f7fd8 보조. Do Hyeon 제목, Noto Sans KR 본문.
+   LAYOUT: 상단 단원 칩·모드 탭, 아래 한 줄 노트 열(최대 860px). */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#141518);--paper:light-dark(#ffffff,#1d1f23);--ink:light-dark(#1a1b1f,#eceae6);--mute:light-dark(#6b6d74,#a3a5ab);--line:light-dark(#e6e4df,#30333a);--red:light-dark(#d62839,#ff5a6a);--redbg:light-dark(#fde3e5,#4a1d23);--blue:light-dark(#2f7fd8,#6aaaf0);--bluebg:light-dark(#e3effc,#1b2c42);--ok:light-dark(#1d8a52,#4cc487)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0 10px}
+.top h1{font-size:clamp(26px,5vw,38px)}
+.top h1 span{color:var(--red)}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{margin-top:8px}
+.tab{border:0;background:none;padding:8px 12px;min-height:42px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.sheet{margin-left:auto;border:0;border-radius:10px;padding:8px 14px;min-height:42px;font-weight:700;background:var(--redbg);color:var(--red)}
+.sheet[aria-pressed=true]{background:var(--red);color:#fff}
+@media(max-width:600px){.top{position:static}.ebar{top:0!important}.chip{padding:6px 11px;font-size:14px;min-height:38px}}
+</style>
+<header class="top"><div class="wrap">
+  <h1>중2 과학 <span>암기장</span></h1>
+  <p class="sub">미래엔 과학2 · 22개정 · Ⅰ 물질의 특성 (16~51쪽) · Ⅵ-2 호흡과 배설 (222~239쪽) · Ⅷ 별과 우주 (282~315쪽)</p>
+  <div class="row" id="units" role="group" aria-label="단원 선택"></div>
+  <div class="row tabs" role="tablist">
+    <button class="tab" role="tab" id="t-note" aria-selected="true">개념 노트</button>
+    <button class="tab" role="tab" id="t-ox" aria-selected="false">OX 퀴즈</button>
+    <button class="tab" role="tab" id="t-card" aria-selected="false">문답 카드</button>
+    <button class="tab" role="tab" id="t-exam" aria-selected="false">모의 시험</button>
+    <button class="sheet" id="sheet" aria-pressed="false">빨간 시트 덮기</button>
+  </div>
+</div></header>
+
+<style>
+main{padding:22px 0 60px}
+.help{font-size:14px;color:var(--mute);margin:0 0 16px}
+.unit{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px);margin-bottom:18px}
+.unit>h2{font-size:clamp(24px,4vw,32px);margin-bottom:4px}
+.unit>h2 small{font-family:"Noto Sans KR";font-size:14px;color:var(--red);font-weight:700;display:block;margin-bottom:4px}
+.goal{font-size:14px;color:var(--mute);margin:0 0 14px}
+.sec{border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+.sec h3{font-size:21px;margin-bottom:6px}
+.sec ul{margin:0;padding-left:1.2em}
+.sec li{margin:4px 0}
+.k{color:var(--red);font-weight:700;border-radius:4px;padding:0 2px;transition:background .15s,color .15s}
+body.cover .k{color:transparent;background:var(--red);cursor:pointer;user-select:none}
+body.cover .k.show{color:var(--red);background:var(--redbg)}
+.box{background:var(--bluebg);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:15px}
+.box b{color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-weight:700}}
+</style>
+<main class="wrap">
+  <section id="v-note">
+    <p class="help">빨간 글씨가 시험 핵심어예요. ‘빨간 시트 덮기’를 누르면 가려지고, 가려진 칸을 누르면 하나씩 확인할 수 있어요.</p>
+    <div id="notes"></div>
+  </section>
+
+<style>
+.score{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.score b{font-family:"Do Hyeon";font-size:40px;color:var(--red);line-height:1}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.q .u{font-size:13px;color:var(--mute)}
+.q p{margin:2px 0 10px}
+.ob{width:56px;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;font-weight:700;margin-right:6px}
+.q.done .ob{pointer-events:none;opacity:.55}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--red)}
+.ex{display:none;margin-top:10px;font-size:15px}
+.q.done .ex{display:block}
+.ex b{font-weight:700}.q.right .ex b{color:var(--ok)}.q.wrong .ex b{color:var(--red)}
+.act{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
+.act.alt{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+</style>
+  <section id="v-ox" hidden>
+    <div class="score"><b id="oxs">0 / 0</b><span id="oxm" class="help" style="margin:0">맞으면 O, 틀리면 X를 골라 보세요.</span>
+      <span class="row" style="margin-left:auto"><button class="act alt" id="oxwrong">틀린 문제만</button><button class="act" id="oxre">섞어서 다시</button></span></div>
+    <div id="oxlist"></div>
+  </section>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);min-height:300px;display:flex;flex-direction:column;gap:14px}
+.card .u{font-size:13px;color:var(--mute)}
+.card .qq{font-size:clamp(19px,3vw,23px);font-weight:700;line-height:1.5}
+.card .aa{display:none;background:var(--redbg);border-radius:12px;padding:14px 16px;color:var(--ink);white-space:pre-line}
+.card.open .aa{display:block}
+.card .row{margin-top:auto}
+.prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:0 0 12px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .25s}
+textarea{width:100%;min-height:96px;font:16px/1.55 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+textarea:focus{outline:3px solid var(--bluebg);border-color:var(--blue)}
+textarea:disabled{opacity:.8}
+.fb{display:none;font-size:15px}
+.fb.on{display:block}
+.fb .v{font-family:"Do Hyeon";font-size:24px;margin-right:6px}
+.fb .v.ok{color:var(--ok)}.fb .v.half{color:var(--blue)}.fb .v.no{color:var(--red)}
+.kw{display:inline-block;border-radius:999px;padding:1px 10px;margin:3px 3px 0 0;font-size:14px;font-weight:700}
+.kw.hit{background:light-dark(#dff3e8,#173826);color:var(--ok)}.kw.miss{background:var(--redbg);color:var(--red)}
+.link{border:0;background:none;color:var(--blue);text-decoration:underline;padding:4px;font-size:14px}
+</style>
+  <section id="v-card" hidden>
+    <div class="score"><b id="cs">1 / 1</b><span class="help" style="margin:0" id="cm">답을 입력하고 ‘채점하기’를 누르세요. (Ctrl+Enter로도 채점)</span></div>
+    <div class="prog"><i id="cp"></i></div>
+    <div class="card" id="card">
+      <div class="u" id="cu"></div>
+      <div class="qq" id="cq"></div>
+      <textarea id="cin" placeholder="여기에 답을 써 보세요" aria-label="내 답"></textarea>
+      <div class="fb" id="cfb"></div>
+      <div class="aa" id="ca"></div>
+      <div class="row">
+        <button class="act alt" id="cprev">이전</button>
+        <button class="act" id="cgo">채점하기</button>
+        <button class="act alt" id="cnext">다음</button>
+        <button class="act alt" id="cshuf">섞기</button>
+        <button class="act alt" id="cwrong">틀린 카드만</button>
+      </div>
+    </div>
+    <p class="help" style="margin-top:10px" id="cst"></p>
+  </section>
+
+<style>
+.setup{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px)}
+.setup h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.setup p{margin:6px 0}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ebar{position:sticky;top:var(--toph,150px);z-index:4;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.ebar .tm{font-family:"Do Hyeon";font-size:28px;color:var(--red);font-variant-numeric:tabular-nums}
+.ebar .tm.low{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.eq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.eq .n{font-weight:700}
+.eq .tag{font-size:12px;color:var(--mute);margin-left:6px}
+.eq p.stem{margin:4px 0 10px;font-weight:500}
+.mc{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin:6px 0;min-height:44px}
+.mc[aria-pressed=true],.ob[aria-pressed=true]{border-color:var(--blue);background:var(--bluebg)}
+.mc .no{font-weight:700;flex:none}
+.eq.ok{border-color:var(--ok)}.eq.bad{border-color:var(--red)}.eq.half{border-color:var(--blue)}
+.mc.ans{border-color:var(--ok);background:light-dark(#dff3e8,#173826)}
+.mc.mine:not(.ans){border-color:var(--red);background:var(--redbg)}
+.rv{margin-top:10px;font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px;white-space:pre-line}
+.big{font-family:"Do Hyeon";font-size:clamp(56px,12vw,96px);color:var(--red);line-height:1}
+</style>
+  <section id="v-exam" hidden>
+    <div id="esetup" class="setup">
+      <h2>모의 시험</h2>
+      <p>선택형(적절한 것·적절하지 않은 것) + OX + 서술형이 섞여 나와요. 서술형은 핵심어가 들어 있는지로 채점하고, 부분 점수도 있어요.</p>
+      <p class="help" id="escope"></p>
+      <div class="opt" role="group" aria-label="문항 수">
+        <button class="chip" data-n="10" aria-pressed="false">10문항 · 12분</button>
+        <button class="chip" data-n="20" aria-pressed="true">20문항 · 25분</button>
+        <button class="chip" data-n="30" aria-pressed="false">30문항 · 35분</button>
+      </div>
+      <button class="act" id="estart">시험 시작</button>
+      <p class="help" id="ebest" style="margin-top:12px"></p>
+    </div>
+    <div id="erun" hidden>
+      <div class="ebar"><b id="emode" style="font-family:'Do Hyeon';font-size:20px"></b><span class="tm" id="etime">00:00</span><span class="help" style="margin:0" id="eprog"></span>
+        <span class="row" style="margin-left:auto"><button class="act alt" id="equit">그만두기</button><button class="act" id="esubmit">제출하기</button></span></div>
+      <div id="elist"></div>
+    </div>
+    <div id="eres" hidden>
+      <div class="setup"><div class="big" id="escore"></div><p id="esum"></p>
+        <div class="row" style="margin-top:12px"><button class="act" id="eretry">오답 다시 풀기</button><button class="act" id="esim">유사 유형 풀기</button><button class="act alt" id="ewrongonly">틀린 문제만 보기</button><button class="act alt" id="eagain">새 시험 보기</button></div></div>
+      <div id="erev" style="margin-top:14px"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const U={'1-1':'Ⅰ-1 물질의 특성','1-2':'Ⅰ-2 혼합물의 분리','6-2':'Ⅵ-2 호흡과 배설','8-1':'Ⅷ-1 별의 특성','8-2':'Ⅷ-2 우리은하와 우주'};
+const k=s=>s.replace(/\[\[(.+?)\]\]/g,'<span class="k">$1</span>');
+const L=a=>'<ul>'+a.map(x=>'<li>'+k(x)+'</li>').join('')+'</ul>';
+const T=(h,rows)=>'<table class="stack"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+k(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const B=(t,a)=>'<div class="box"><b>'+t+'</b><br>'+a.map(k).join('<br>')+'</div>';
+
+const NOTES=[
+{u:'1-1',t:'Ⅰ-1. 물질의 특성',p:'교과서 16~29쪽',goal:'이 단원을 배우면: 물질의 특성의 의미를 설명하고, 밀도·용해도·녹는점·끓는점이 물질의 특성임을 설명할 수 있다.',s:[
+['물질의 특성',L(['[[물질의 특성]]: 물질의 여러 가지 성질 중 다른 물질과 구별되는 [[고유한 성질]] — 물질의 [[양에 관계없이]] 일정','물질의 특성 O: [[밀도]], [[용해도]], [[녹는점]], [[끓는점]] (어는점도 포함) / 물질의 특성 X: [[질량]], [[부피]], 길이, 온도','백금과 은은 둘 다 은백색 → 겉모습(색깔)만으로는 구별 어려움'])],
+['밀도',L(['[[밀도]] = [[질량]] ÷ [[부피]] = 단위 부피당 질량 (단위: g/mL, g/cm³) — 1 mL = 1 cm³','같은 물질이면 양에 관계없이 밀도가 [[일정]] → 철과 알루미늄은 질량이나 부피만으로는 구별 못 하지만 [[질량/부피]] 값으로 구별 가능','기체는 온도와 압력에 따라 부피가 크게 변하므로 밀도를 나타낼 때 [[온도와 압력]]을 함께 표시','밀도가 [[작은]] 물질은 위로 [[뜨고]], 밀도가 [[큰]] 물질은 아래로 [[가라앉는다]]','부피가 같을 때 질량이 [[클수록]] 밀도가 크다','불규칙한 고체의 부피: 눈금실린더에 넣었을 때 [[늘어난 물의 부피]] / 눈금은 눈높이를 수면과 [[수평]]으로, [[오목한 면]]을 읽음'])+T(['물질','밀도(g/cm³, 0 ℃, 1기압)'],[['헬륨 / 질소 / 이산화 탄소','0.00018 / 0.0013 / 0.0020'],['에탄올','[[0.79]]'],['물(4 ℃)','[[1.00]]'],['알루미늄','[[2.70]]'],['철','[[7.87]]'],['수은','13.60'],['금','[[19.32]]']])+L(['생활 속 예: 헬륨 풍선이 뜸, 잠수부의 [[납]] 허리띠, 구명조끼, 서프보드, 물 위의 통나무(무거워도 밀도가 작아 뜸)'])],
+['용해도',L(['용해: [[용질]](설탕)이 작은 입자로 나뉘어 [[용매]](물)에 고르게 섞이는 현상','[[포화 용액]]: 어떤 온도에서 일정량의 용매에 용질이 [[최대]]로 녹아 있는 용액 / [[불포화 용액]]: 용질이 더 녹을 수 있는 용액','[[용해도]]: 어떤 온도에서 용매 [[100 g]]에 최대로 녹을 수 있는 용질의 질량(g)','온도와 용매가 같으면 용해도는 물질마다 [[고유]] → 물질의 특성','[[용해도 곡선]]: 온도에 따른 용해도 — 대부분의 고체는 온도가 [[높을수록]] 용해도가 커짐 (질산 칼륨은 많이 증가, [[염화 나트륨]]은 거의 변화 없음)'])+B('기체의 용해도',['온도가 [[높을수록]] 용해도가 [[작아진다]] — 탄산음료를 뜨거운 물에 넣으면 기포 증가, 여름철 물고기가 수면에서 [[뻐끔거림]]','압력이 [[낮을수록]] 용해도가 [[작아진다]] (압력이 높을수록 커짐) — 병뚜껑을 열거나 감압 용기의 공기를 빼면 기포 증가','→ 기체의 용해도는 [[온도와 압력]]을 함께 표시','잠수병: 깊은 바다(높은 압력)에서 혈액에 녹은 [[질소]]가 빠르게 올라올 때 압력이 낮아져 기포가 됨 → [[천천히]] 올라와야 함'])],
+['녹는점과 끓는점',L(['[[녹는점]]: 일정한 압력에서 [[고체가 액체]]로 변할 때 일정하게 유지되는 온도','[[어는점]]: 액체가 고체로 변할 때의 온도 — 같은 물질은 녹는점 = 어는점','[[끓는점]]: 일정한 압력에서 [[액체가 기체]]로 변할 때 일정하게 유지되는 온도','녹는점·끓는점은 물질마다 다르고, 같은 물질이면 [[양에 관계없이 일정]] → 물질의 특성 (양이 많으면 도달하는 [[시간]]만 길어짐)','예: 로르산과 팔미트산은 녹는점이 달라 구별 가능 / 손바닥 위에서 [[갈륨]]이 녹음','주위 압력이 [[높아지면]] 끓는점이 [[높아지고]], 낮아지면 끓는점이 [[낮아짐]] → 끓는점은 [[압력]]을 함께 표시','[[압력솥]]: 내부 압력이 높아 물이 100 ℃보다 [[높은]] 온도에서 끓음 / 높은 산 위: 기압이 낮아 끓는점이 [[낮아짐]]'])+T(['이용','예'],[['녹는점이 낮은 물질','고체 [[접착제]](약 70 ℃)'],['녹는점이 높은 물질','[[철]] 조리 기구, [[니켈]] 비행기 엔진'],['끓는점이 낮은 물질','[[액체 질소]](−196 ℃) 냉각제 — 혈액·의약품 보관'],['끓는점이 높은 물질','[[윤활유]](300 ℃ 이상) — 기계의 마찰 감소']])+L(['[[액체 금속]]: 녹는점이 낮아 상온에서 액체인 금속 — 수은(독성), 갈륨·인듐 합금(독성 거의 없음) → 웨어러블·접이식 기기'])]
+]},
+{u:'1-2',t:'Ⅰ-2. 혼합물의 분리',p:'교과서 30~51쪽',goal:'이 단원을 배우면: 순물질과 혼합물을 설명하고, 밀도·용해도·끓는점 차를 이용하여 혼합물을 분리할 수 있다.',s:[
+['순물질과 혼합물',L(['[[순물질]]: 다른 물질이 섞이지 않고 [[한 종류]]의 물질로만 이루어진 물질 — 물, 구리, 설탕, 에탄올, 알루미늄, 금','[[혼합물]]: [[두 가지 이상]]의 순물질이 섞여 있는 물질 — 우유, 암석, 모래, 공기, 소금물, 식염수','혼합물 속 순물질은 각각의 [[성질을 그대로]] 지님 (우유: 물·지방·단백질)','순물질은 물질의 특성이 [[일정]], 혼합물은 [[일정하지 않음]] — 물의 끓는점은 일정, [[소금물]]의 끓는점은 계속 올라감','물질의 특성을 이용해 순물질과 혼합물을 [[구별]]하고, 혼합물에서 순물질을 [[분리]]할 수 있음'])],
+['밀도 차를 이용한 분리',L(['[[고체 혼합물]]: 고체를 [[녹이지 않고]] 밀도가 두 고체의 [[중간]]인 액체에 넣어 뜨고 가라앉는 현상으로 분리','[[볍씨]] 고르기: [[소금물]]에 넣으면 속이 찬 볍씨는 [[가라앉고]], 쭉정이는 [[뜬다]]','섞이지 않는 [[액체 혼합물]]: 밀도가 큰 액체는 [[아래층]], 작은 액체는 [[위층]] → [[분별 깔때기]](소량은 스포이트·주사기)','분별 깔때기 사용: 아래층은 [[꼭지]]를 열어 받고, 위층은 [[입구]]로 따라 냄 (경계면의 액체는 따로)','예: 사골국에 뜬 기름 걷어 내기, 바다에 유출된 기름 제거([[기름막이]], 흡착포), 물과 식용유'])],
+['용해도 차를 이용한 분리 — 재결정',L(['[[석출]]: 높은 온도의 용액을 냉각할 때 녹아 있던 용질이 [[고체]]로 가라앉는 현상 (냉장고 속 설탕 시럽)','[[재결정]]: 고체 혼합물을 용매에 모두 녹인 다음 용액의 [[온도를 낮추거나]] 용매를 [[증발]]시켜 순수한 고체 물질을 얻는 방법','질산 칼륨 10 g + 염화 나트륨 2 g을 뜨거운 물에 녹인 뒤 냉각 → 온도에 따른 용해도 차가 [[큰]] [[질산 칼륨]]이 석출, [[염화 나트륨]]은 용액에 남음 → [[거름 장치]]로 거름','예: [[천일염]]에서 순수한 소금 얻기, 불순물이 섞인 합성 의약품 정제'])],
+['끓는점 차를 이용한 분리 — 증류',L(['[[증류]]: 액체 혼합물을 가열할 때 나온 [[기체]]를 다시 [[냉각]]하여 순수한 액체를 얻는 방법 (끓는점 차 이용)','물과 에탄올 혼합물 가열: 온도가 거의 일정한 구간이 [[두 번]] → 첫 번째 구간에서 끓는점이 [[낮은]] [[에탄올]]이 먼저 기화, 두 번째 구간에서 [[물]]이 기화','끓어 넘치는 것을 막기 위해 [[끓임쪽]]을 넣음 / 물 확인: 푸른색 [[염화 코발트 종이]]가 붉게 변함','한 번의 증류로 순수한 물질을 얻기 어려움 → 증류를 [[반복]]','예: [[소줏고리]](술→소주), 꽃잎에서 [[향료]](향수), 바닷물에서 식수, 포도주 분리'])+T(['원유의 증류 (증류탑)','위치'],[['끓는점이 [[낮은]] 물질','[[위쪽]](높은 곳)에서 분리 — 액화 석유 가스(LPG), 휘발유'],['끓는점이 [[높은]] 물질','[[아래쪽]]에서 분리 — 등유, 경유, 중유, 아스팔트']])],
+['여러 가지 방법으로 분리하기',L(['물 + 올리브유 + 정제 소금 혼합물: ① [[밀도]] 차 — [[분별 깔때기]]로 올리브유 분리 ② [[끓는점]] 차 — [[증류]](가열)하여 물과 소금 분리','[[추출]]: 용매를 이용해 혼합물에서 특정 성분만 녹여 분리 — 천연 염색(포도 껍질 보라색, 양파 껍질 갈색, 쑥 연두색)'])+T(['분리 방법','이용하는 특성','예'],[['분별 깔때기, 볍씨 고르기','[[밀도]]','물과 식용유, 사골국 기름'],['재결정','[[용해도]]','질산 칼륨 정제, 천일염 정제'],['증류','[[끓는점]]','물과 에탄올, 원유, 소주']])]
+]},
+{u:'6-2',t:'Ⅵ-2. 호흡과 배설',p:'교과서 220~239쪽',goal:'이 단원을 배우면: 호흡계와 배설계의 구조와 기능을 설명하고, 세포호흡으로 에너지를 얻는 과정을 소화·순환·호흡·배설과 관련지어 통합적으로 설명할 수 있다.',s:[
+['호흡계의 구조',L(['[[호흡운동]]: 숨을 들이쉬고 내쉬어 [[산소]]를 받아들이고 [[이산화 탄소]]를 내보냄','[[호흡계]]: [[코 → 숨관 → 숨관가지 → 허파]]','숨관은 두 개의 숨관가지로 갈라져 좌우 허파로 들어가고, 끝부분은 [[허파꽈리]]와 연결','허파는 무수히 많은 [[허파꽈리]]로 이루어져 [[표면적]]이 넓음 → 기체 교환에 유리','허파꽈리는 [[모세혈관]]으로 둘러싸여 있고 그 사이에서 [[기체 교환]]이 일어남','허파는 [[갈비뼈]]와 [[가로막]]으로 둘러싸인 [[흉강]]에 있음 / 허파는 [[근육이 없어]] 스스로 움직이지 못함'])],
+['호흡운동의 원리',T(['구분','갈비뼈','가로막','흉강·허파 부피','허파 내부 압력','공기 이동'],[['[[들숨]]','[[올라감]]','[[내려감]]','[[커짐]]','[[낮아짐]]','몸 밖 → 허파'],['[[날숨]]','[[내려감]]','[[올라감]]','[[작아짐]]','[[높아짐]]','허파 → 몸 밖']])+L(['공기는 압력이 [[높은 곳]]에서 [[낮은 곳]]으로 이동','호흡운동 모형: 플라스틱 컵 = [[흉강(갈비뼈)]], 빨대 = [[숨관·숨관가지]], 작은 고무풍선 = [[허파]], 고무 막 = [[가로막]] → 고무 막을 당기면 풍선이 부풂(들숨)'])],
+['기체 교환',T(['장소','산소','이산화 탄소'],[['[[허파꽈리]] ↔ 허파의 모세혈관','허파꽈리 → [[모세혈관]]','모세혈관 → [[허파꽈리]]'],['온몸의 모세혈관 ↔ [[조직세포]]','모세혈관 → [[조직세포]]','조직세포 → [[모세혈관]]']])+L(['기체는 [[농도가 높은 곳]]에서 낮은 곳으로 이동 — 호흡계와 [[순환계]]가 함께 작용','사람이 많은 곳에서 환기를 자주 하는 이유: 이산화 탄소가 늘고 산소가 줄어들기 때문'])],
+['배설계의 구조',L(['[[배설]]: 콩팥에서 [[오줌]]을 만들어 요소와 같은 노폐물을 몸 밖으로 내보내는 과정','단백질이 분해될 때 독성이 강한 [[암모니아]] 생성 → [[간]]에서 독성이 약한 [[요소]]로 바뀜 → 콩팥으로 운반','[[배설계]]: [[콩팥, 오줌관, 방광, 요도]]','[[콩팥]]: 혈액 속 노폐물을 걸러 오줌을 만드는 기관 — 허리의 [[등 쪽]] 좌우에 1개씩, [[콩팥겉질·콩팥속질·콩팥깔때기]]','[[콩팥단위]]: 오줌을 만드는 [[기본 단위]] = [[토리 + 보먼주머니 + 세뇨관]] (세뇨관은 모세혈관으로 둘러싸임)','[[토리]]: 모세혈관이 [[실뭉치]]처럼 뭉친 부분 / [[보먼주머니]]: 토리를 둘러싼 주머니 / [[세뇨관]]: 보먼주머니와 연결된 가늘고 긴 관','오줌의 이동: 콩팥동맥 → 콩팥단위 → [[콩팥깔때기]] → [[오줌관]] → [[방광]](저장) → [[요도]] → 몸 밖'])],
+['오줌이 만들어지는 과정',T(['과정','이동 방향','이동하는 물질'],[['[[여과]]','[[토리 → 보먼주머니]]','크기가 작은 물, [[포도당]], 무기염류, [[요소]], 아미노산 — [[혈구·단백질]]은 크기가 커서 여과 안 됨'],['[[재흡수]]','[[세뇨관 → 모세혈관]]','몸에 필요한 [[포도당]], [[아미노산]], 대부분의 [[물]], 무기염류'],['[[분비]]','[[모세혈관 → 세뇨관]]','여과되지 않고 혈액에 남은 [[노폐물]]']])+L(['여과된 액체에는 있지만 오줌에는 없는 물질: [[포도당]], [[아미노산]] (모두 재흡수)','건강한 사람: [[콩팥동맥]]보다 [[콩팥정맥]]의 요소 농도가 낮음','오줌에 단백질이 많다면 → [[여과]] 과정(토리)에 문제 / 당뇨병 환자는 포도당이 너무 많아 [[재흡수]]되지 못하고 오줌으로 나옴'])],
+['소화·순환·호흡·배설과 에너지',L(['[[세포호흡]]: 세포에서 영양소가 [[산소]]와 반응하여 [[물과 이산화 탄소]]로 분해되면서 [[에너지]]를 얻는 과정 — 주로 [[마이토콘드리아]]에서','[[소화계]]: 영양소를 소화·흡수 / [[호흡계]]: 산소를 받아들이고 이산화 탄소를 내보냄 / [[순환계]]: 영양소와 산소를 조직세포로, 노폐물을 호흡계·배설계로 운반 / [[배설계]]: 요소 등을 오줌으로 내보냄','네 기관계가 [[협력]]하여 조화롭게 작용해야 세포호흡이 원활','에너지 이용: [[체온 유지]], 성장, 근육 운동, 정신 활동, 소리 내기','운동을 하면: 세포호흡 증가 → [[호흡 수]]·[[심장박동 수]] 증가, 체온 상승'])+B('대단원 마무리에서 함께 나온 내용(소화·순환)',['라이페이스는 [[이자]]에서 분비 ([[쓸개]]는 쓸개즙 — 소화효소 없음, 지방을 작은 알갱이로)','[[바이타민]]은 에너지원이 아님 / 지방 검출은 [[수단 Ⅲ]] 용액, 단백질 검출은 [[뷰렛]] 용액(보라색)','적혈구: [[산소 운반]] / 백혈구: [[세균 제거]] / 혈소판: [[혈액 응고]]'])]
+]},
+{u:'8-1',t:'Ⅷ-1. 별의 특성',p:'교과서 282~291쪽',goal:'이 단원을 배우면: 시차와 거리의 관계, 연주 시차, 별의 밝기와 등급, 별의 색과 표면 온도의 관계를 설명할 수 있다.',s:[
+['시차와 연주 시차',L(['[[시차]]: 관측자의 위치가 달라질 때 먼 배경에 대하여 가까운 물체의 위치가 다르게 보이는 [[각도]]','시차는 물체까지의 거리가 [[가까울수록 크고]], [[멀수록 작다]] (팔을 구부렸을 때 시차가 더 큼)','[[연주 시차]]: 지구에서 [[6개월]] 간격으로 관측한 별의 시차의 [[1/2]] — 지구가 태양 주위를 [[공전]]하기 때문에 나타남','연주 시차는 별까지의 거리가 [[가까울수록 크다]] → 별이 멀어지면 연주 시차는 [[작아짐]]','연주 시차는 매우 작아 [[초(″)]] 단위 — 1° = 60′ = 3600″','[[1 pc(파섹)]]: 연주 시차가 [[1″]]인 별까지의 거리 / 1 pc ≈ [[3.26광년]] (1광년 = 빛이 1년 동안 이동하는 거리)','거리(pc) = 1 ÷ 연주 시차(″) — 예: 연주 시차 0.5″ → [[2 pc]]','멀리 있는 별은 연주 시차가 너무 작아 측정 어려움 → [[가까운 별]]의 거리를 구할 때 이용','[[베셀]]: 1837년 백조자리 61번 별의 연주 시차(약 0.3″)를 [[최초]]로 측정 → 지구 공전의 증거'])],
+['별의 밝기와 거리',L(['별빛은 퍼져 나가며 더 넓은 면적을 비춤 → 별의 밝기는 거리의 [[제곱에 반비례]]','거리가 [[2배]] → 밝기 [[1/4배]] / 거리가 [[3배]] → 밝기 [[1/9배]]','광원으로부터 거리가 멀어질수록 빛의 밝기(럭스, lx)가 [[감소]]'])],
+['별의 등급',L(['[[히파르코스]]: 맨눈으로 가장 밝은 별을 [[1등성]], 가장 어두운 별을 [[6등성]]으로 구분','등급이 [[작을수록]] 밝다 — 1등급보다 밝으면 0등급, −1등급… / 6등급보다 어두우면 7등급…','1등급은 6등급보다 [[100배]] 밝음 → 1등급 차이마다 약 [[2.5배]] 밝기 차이','[[겉보기 등급]]: 우리 눈에 보이는 밝기를 등급으로 나타낸 것 (거리에 따라 달라짐 → 실제 밝기 비교 불가)','[[절대 등급]]: 별이 모두 [[10 pc]]에 있다고 가정했을 때의 밝기 등급 → [[실제 밝기]] 비교'])+T(['거리','겉보기 등급과 절대 등급'],[['[[10 pc보다 가까움]]','겉보기 등급 [[<]] 절대 등급'],['[[10 pc]]','겉보기 등급 [[=]] 절대 등급'],['[[10 pc보다 멂]]','겉보기 등급 [[>]] 절대 등급']])+L(['예: 시리우스(겉보기 −1.5, 절대 1.4)는 가까워서 밝게 보임 / 북극성(겉보기 2.1, 절대 −3.7)은 실제로는 [[북극성]]이 더 밝음','태양 겉보기 등급 −26.8, 절대 등급 4.8'])],
+['별의 색과 표면 온도',L(['물체는 온도가 높아질수록 방출하는 빛의 색이 달라짐 — 니크롬선: 붉은색 → [[노란색]], 용암','표면 온도가 [[낮은]] 별 → 붉은색 빛을 많이 방출 → [[붉은색]]','표면 온도가 [[높은]] 별 → 파란색 빛을 많이 방출 → [[파란색]]'])+B('표면 온도 순서 (낮음 → 높음)',['[[적색]] → [[주황색]] → [[황색]] → [[황백색]] → [[백색]] → [[청백색]] → [[청색]]'])+L(['오리온자리: [[리겔]](청백색)이 [[베텔게우스]](적색)보다 표면 온도가 [[높음]] / 태양(황색)은 그 사이'])]
+]},
+{u:'8-2',t:'Ⅷ-2. 우리은하와 우주',p:'교과서 292~315쪽',goal:'이 단원을 배우면: 우리은하의 구조와 구성 천체, 우주 팽창, 우주 탐사의 의의를 설명할 수 있다.',s:[
+['우리은하의 구조와 크기',L(['[[은하]]: 수천억 개의 별이 모여 있는 거대한 천체 / [[우리은하]]: [[태양계]]가 속해 있는 은하','[[은하수]]: 지구에서 본 우리은하의 일부 → [[띠 모양]]','우리은하: 약 [[2000억]] 개의 별','위에서 보면: 은하 중심을 가로지르는 [[막대]] 모양 구조 + 소용돌이 모양의 [[나선팔]]','옆에서 보면: 중심부가 약간 볼록한 [[원반]] 모양','지름 약 [[30000 pc]] / 태양계는 중심에서 약 [[8500 pc]] 떨어진 [[나선팔]]에 위치','북반구 [[여름철]]: 은하 [[중심부]] 방향을 보므로 은하수가 더 [[폭넓고 뚜렷]] / 겨울철엔 희미'])],
+['우리은하의 구성 천체 — 성운',L(['[[성간 물질]]: 별과 별 사이의 [[가스와 티끌]]','[[성운]]: 성간 물질이 많이 모여 [[구름처럼 뿌옇게]] 보이는 천체'])+T(['성운','원리','특징·예'],[['[[방출 성운]]','성간 물질이 주변 별빛에 [[가열]]되어 [[스스로 빛]]을 냄','주로 [[붉은색]] — 초승달 성운'],['[[반사 성운]]','주변의 별빛을 [[반사]]하여 밝게 보임','주로 [[푸른색]] — 마귀할멈 성운'],['[[암흑 성운]]','뒤쪽 별빛을 [[가로막아]] 어둡게 보임','흑상어 성운, 말머리 성운']])+L(['붉은 방출 성운이 푸른 반사 성운보다 온도가 낮다고 단정할 수 없음 — 반사 성운은 [[별빛을 반사]]할 뿐이기 때문'])],
+['우리은하의 구성 천체 — 성단',T(['성단','별의 수와 모양','별의 색','분포'],[['[[산개 성단]]','수십~수만 개, [[듬성듬성]]','[[파란색]] 별이 많음 (표면 온도 높음)','[[나선팔]]'],['[[구상 성단]]','수만~수십만 개, [[공 모양]]으로 [[빽빽]]','대부분 [[붉은색]] 별 (표면 온도 낮음)','은하 [[중심부]]·원반을 둘러싼 [[구형 공간]]']])+L(['[[성단]]: 별들의 집단 / 성운과 산개 성단은 주로 [[나선팔]]에 분포','예: M44(산개 성단), M5(구상 성단)'])],
+['팽창하는 우주',L(['[[외부 은하]]: 우리은하 밖에 있는, 우리은하와 비슷한 규모의 은하','[[허블]]: 외부 은하의 존재를 알아내고, 멀리 있는 외부 은하들이 [[멀어지고]] 있음을 통해 [[우주 팽창]]을 밝힘','1920년경 [[섀플리]](우리은하 안의 성운)와 [[커티스]](우리은하 밖의 천체)의 대논쟁 → 1924년 허블이 윌슨산 천문대 망원경으로 [[안드로메다 은하]]가 외부 은하임을 밝힘','풍선 모형: 풍선 표면 = [[우주 공간]], 붙임딱지 = [[은하]] → 풍선이 커지면 붙임딱지 사이 간격이 [[멀어짐]] (붙임딱지 크기는 그대로)','은하들이 스스로 멀어지는 것이 아니라 [[우주 공간]]이 팽창하기 때문','우주는 모든 지점에서 [[균일]]하게 팽창 → 어디서 관측해도 외부 은하가 멀어짐 → 팽창하는 우주에는 [[중심이 없다]]','건포도 빵이 부풀 때 건포도 사이가 멀어지는 것과 비슷'])],
+['우주 탐사',T(['연도','탐사'],[['1957','최초의 인공위성 [[스푸트니크 1호]]'],['1969','[[아폴로 11호]] 달 착륙'],['1990','[[허블 우주 망원경]] 발사'],['1998','[[국제 우주 정거장]] 건설'],['2015','[[뉴호라이즌스호]] 명왕성 통과'],['2021','[[퍼서비어런스]] 화성 착륙 (바람 소리 녹음, 토양 채취, 대기로 산소 생산)'],['2023','목성 위성 탐사선 [[주스호]] 발사']])+L(['우주 탐사의 의의: 우주에 대한 [[이해의 폭]]을 넓히고 호기심 해결, 첨단 기술과 지식을 [[산업]]에 응용, 미래 환경오염·[[자원 부족]] 해결에 도움, 인류가 살 공간 탐색','실생활 우주 기술: [[태양 전지]], [[형상 기억 합금]] 인공 관절(인공위성 안테나), [[적외선 온도계]](천체 온도 측정), [[메모리 폼]](우주 비행사 보호)','[[제임스 웹 우주 망원경]]: 지구에서 약 150만 km 떨어진 곳에서 관측','우주 자원 개발 연구원: 달·화성·소행성의 광물과 자원 연구'])]
+]}
+];
+
+const OX=[
+['1-1','물질의 특성은 물질의 양에 관계없이 일정하다.',1,'그래서 서로 다른 물질을 구별할 수 있어요.'],
+['1-1','질량과 부피는 물질의 특성이다.',0,'질량과 부피는 양에 따라 달라지므로 물질의 특성이 아니에요.'],
+['1-1','두 고체 물질의 부피가 같을 때 질량이 작을수록 밀도가 크다.',0,'밀도 = 질량/부피 → 질량이 클수록 밀도가 커요.'],
+['1-1','물질의 양이 많아지면 밀도가 커진다.',0,'같은 물질이면 양에 관계없이 밀도가 일정해요.'],
+['1-1','밀도가 작은 물질은 밀도가 큰 물질 위로 뜬다.',1,'헬륨 풍선, 구명조끼, 통나무가 예예요.'],
+['1-1','기체의 용해도는 온도가 높을수록 커진다.',0,'기체는 온도가 높을수록 용해도가 작아져요.'],
+['1-1','기체의 용해도는 압력이 높을수록 커진다.',1,'병뚜껑을 열면 압력이 낮아져 기포가 생겨요.'],
+['1-1','대부분의 고체는 온도가 높을수록 용해도가 커진다.',1,'염화 나트륨은 온도에 따른 변화가 작아요.'],
+['1-1','물질의 양이 많아지면 녹는점이 높아진다.',0,'녹는점은 양에 관계없이 일정해요. 녹는 데 걸리는 시간만 길어져요.'],
+['1-1','주위의 압력이 달라져도 물의 끓는점은 항상 100 ℃이다.',0,'압력이 높으면 끓는점이 높아지고, 낮으면 낮아져요.'],
+['1-1','높은 산 위에서는 물의 끓는점이 낮아진다.',1,'기압이 낮기 때문이에요.'],
+['1-1','같은 물질은 녹는점과 어는점이 같다.',1,'어는점은 액체가 고체로 변할 때의 온도예요.'],
+['1-2','물과 에탄올은 순물질이고, 우유와 공기는 혼합물이다.',1,'혼합물은 두 가지 이상의 순물질이 섞인 것이에요.'],
+['1-2','혼합물의 끓는점은 일정하다.',0,'순물질은 일정하지만 혼합물은 일정하지 않아요.'],
+['1-2','속이 찬 볍씨와 쭉정이를 소금물에 넣으면 쭉정이는 가라앉는다.',0,'쭉정이는 뜨고, 속이 찬 볍씨가 가라앉아요.'],
+['1-2','서로 섞이지 않는 액체 혼합물에서 밀도가 큰 액체는 아래층에 위치한다.',1,'분별 깔때기로 분리해요.'],
+['1-2','재결정은 온도에 따른 용해도 차를 이용한 분리 방법이다.',1,'천일염 정제, 질산 칼륨 정제에 이용해요.'],
+['1-2','질산 칼륨과 염화 나트륨 혼합 용액을 냉각하면 염화 나트륨이 먼저 석출된다.',0,'온도에 따른 용해도 차가 큰 질산 칼륨이 석출돼요.'],
+['1-2','물과 에탄올 혼합물을 가열하면 끓는점이 낮은 에탄올이 먼저 기화한다.',1,'증류의 원리예요.'],
+['1-2','원유의 증류탑에서 끓는점이 낮은 물질은 아래쪽에서 분리된다.',0,'끓는점이 낮은 물질은 기체로 높은 곳까지 올라가 위쪽에서 분리돼요.'],
+['1-2','사골국에 뜬 기름을 걷어 내는 것은 밀도 차를 이용한 것이다.',1,'바다에 유출된 기름 제거도 마찬가지예요.'],
+['1-2','소줏고리는 끓는점 차를 이용해 술에서 에탄올을 분리하는 도구이다.',1,'증류의 예예요.'],
+['6-2','허파는 스스로 수축과 이완을 하여 호흡운동을 한다.',0,'허파는 근육이 없어 갈비뼈와 가로막의 움직임으로 호흡해요.'],
+['6-2','숨을 들이쉴 때 가로막은 아래로 내려간다.',1,'갈비뼈는 올라가고 흉강의 부피가 커져요.'],
+['6-2','숨을 내쉴 때 허파 내부의 압력은 낮아진다.',0,'날숨 때는 허파 부피가 작아져 압력이 높아져요.'],
+['6-2','허파는 수많은 허파꽈리로 이루어져 있어 표면적이 넓다.',1,'기체 교환에 유리해요.'],
+['6-2','산소는 모세혈관에서 허파꽈리로 이동한다.',0,'산소는 허파꽈리 → 모세혈관, 이산화 탄소는 모세혈관 → 허파꽈리로 이동해요.'],
+['6-2','조직세포에서 이산화 탄소는 조직세포에서 모세혈관으로 이동한다.',1,'산소는 모세혈관에서 조직세포로 이동해요.'],
+['6-2','콩팥에서 오줌을 만드는 기본 단위는 콩팥단위이다.',1,'토리, 보먼주머니, 세뇨관으로 이루어져 있어요.'],
+['6-2','토리에서 보먼주머니로 여과될 때 단백질과 적혈구도 함께 여과된다.',0,'크기가 큰 혈구와 단백질은 여과되지 않아요.'],
+['6-2','포도당과 아미노산은 세뇨관에서 모세혈관으로 재흡수된다.',1,'그래서 건강한 사람의 오줌에는 포도당이 없어요.'],
+['6-2','혈액에 남은 노폐물이 모세혈관에서 세뇨관으로 이동하는 것을 재흡수라고 한다.',0,'그것은 분비예요.'],
+['6-2','암모니아는 콩팥에서 요소로 바뀐다.',0,'암모니아는 간에서 독성이 약한 요소로 바뀌어요.'],
+['6-2','세포호흡은 주로 마이토콘드리아에서 일어난다.',1,'영양소가 산소와 반응해 에너지를 얻어요.'],
+['6-2','바이타민은 우리 몸에서 에너지원으로 사용된다.',0,'바이타민은 에너지원이 아니라 몸의 기능을 조절해요.'],
+['8-1','시차는 관측자와 물체 사이의 거리가 가까울수록 크다.',1,'멀수록 작아져요.'],
+['8-1','연주 시차는 6개월 간격으로 관측한 별의 시차 전체이다.',0,'시차의 1/2이 연주 시차예요.'],
+['8-1','연주 시차가 1″인 별까지의 거리를 1 pc이라고 한다.',1,'1 pc은 약 3.26광년이에요.'],
+['8-1','지구에서 멀어지는 별은 연주 시차가 커진다.',0,'멀어질수록 연주 시차는 작아져요.'],
+['8-1','별까지의 거리가 2배가 되면 별의 밝기는 1/4배가 된다.',1,'밝기는 거리의 제곱에 반비례해요.'],
+['8-1','1등급인 별은 6등급인 별보다 100배 밝다.',1,'1등급 차이는 약 2.5배예요.'],
+['8-1','별의 실제 밝기는 겉보기 등급으로 비교할 수 있다.',0,'실제 밝기는 절대 등급으로 비교해요.'],
+['8-1','10 pc 거리에 있는 별은 겉보기 등급과 절대 등급이 같다.',1,'10 pc보다 가까우면 겉보기 등급이 더 작아요.'],
+['8-1','겉보기 등급이 절대 등급보다 큰 별은 10 pc보다 가까이 있다.',0,'10 pc보다 멀리 있어요.'],
+['8-1','파란색을 띠는 별은 붉은색을 띠는 별보다 표면 온도가 높다.',1,'리겔(청백색)이 베텔게우스(적색)보다 뜨거워요.'],
+['8-2','태양계는 우리은하의 중심부에 위치한다.',0,'중심에서 약 8500 pc 떨어진 나선팔에 있어요.'],
+['8-2','우리은하의 지름은 약 30000 pc이다.',1,'옆에서 보면 중심부가 볼록한 원반 모양이에요.'],
+['8-2','우리은하의 별들은 전체적으로 매우 고르게 분포한다.',0,'은하 중심부와 원반에 많이 모여 있어 은하수가 띠 모양으로 보여요.'],
+['8-2','방출 성운은 주변의 별빛을 반사하여 밝게 보이는 성운이다.',0,'그것은 반사 성운이에요. 방출 성운은 가열되어 스스로 빛을 내요.'],
+['8-2','구상 성단은 수만~수십만 개의 별이 공 모양으로 빽빽하게 모여 있다.',1,'대부분 붉은색 별로 이루어져 있어요.'],
+['8-2','산개 성단은 주로 붉은색 별로 이루어져 있다.',0,'산개 성단은 파란색 별이 상대적으로 많아요.'],
+['8-2','팽창하는 우주에는 중심이 없다.',1,'우주는 모든 지점에서 균일하게 팽창해요.'],
+['8-2','풍선 모형에서 풍선이 커지면 붙임딱지의 크기도 커진다.',0,'붙임딱지 사이의 간격이 멀어질 뿐이에요.'],
+['8-2','우주 탐사 기술은 실생활에 유용하게 활용할 수 없다.',0,'태양 전지, 인공 관절, 적외선 온도계 등에 쓰여요.']
+];
+
+const CARD=[
+['1-1','물질의 특성이란?','물질의 여러 성질 중 다른 물질과 구별되는 고유한 성질 (양에 관계없이 일정)'],
+['1-1','물질의 특성인 것 4가지는?','밀도, 용해도, 녹는점, 끓는점'],
+['1-1','밀도를 구하는 식과 뜻은?','밀도 = 질량 ÷ 부피, 단위 부피당 질량'],
+['1-1','질량 54 g, 부피 20 mL인 물질의 밀도는?','2.7 g/mL (알루미늄)'],
+['1-1','용해도란?','어떤 온도에서 용매 100 g에 최대로 녹을 수 있는 용질의 질량(g)'],
+['1-1','포화 용액과 불포화 용액의 차이는?','포화: 용질이 최대로 녹아 있음\n불포화: 용질이 더 녹을 수 있음'],
+['1-1','기체의 용해도와 온도·압력의 관계는?','온도가 높을수록 작아지고, 압력이 낮을수록 작아진다 (압력이 높을수록 커진다)'],
+['1-1','녹는점과 끓는점의 뜻은?','녹는점: 고체가 액체로 변할 때 일정하게 유지되는 온도\n끓는점: 액체가 기체로 변할 때 일정하게 유지되는 온도'],
+['1-1','압력솥에서 밥이 빨리 되는 이유는?','내부 압력이 높아 물의 끓는점이 100 ℃보다 높아지기 때문'],
+['1-2','순물질과 혼합물의 뜻은?','순물질: 한 종류의 물질로만 이루어짐\n혼합물: 두 가지 이상의 순물질이 섞임'],
+['1-2','순물질과 혼합물을 끓는점으로 구별하면?','순물질은 끓는점이 일정, 혼합물은 일정하지 않음'],
+['1-2','볍씨를 소금물에 넣어 고르는 원리는?','밀도 차 — 속이 찬 볍씨는 가라앉고 쭉정이는 뜸'],
+['1-2','분별 깔때기로 분리하는 원리와 방법은?','밀도 차 — 아래층(밀도 큰 액체)은 꼭지로, 위층(밀도 작은 액체)은 입구로'],
+['1-2','재결정이란?','고체 혼합물을 용매에 녹인 뒤 온도를 낮추거나 용매를 증발시켜 순수한 고체를 얻는 방법 (용해도 차)'],
+['1-2','증류란?','액체 혼합물을 가열해 나온 기체를 냉각하여 순수한 액체를 얻는 방법 (끓는점 차)'],
+['1-2','물과 에탄올 혼합물을 가열할 때 먼저 나오는 물질과 이유는?','에탄올 — 끓는점이 낮기 때문'],
+['6-2','호흡계를 이루는 기관은?','코, 숨관, 숨관가지, 허파 (허파꽈리)'],
+['6-2','들숨일 때 갈비뼈·가로막·허파 압력 변화는?','갈비뼈 올라감, 가로막 내려감, 흉강·허파 부피 커짐, 압력 낮아짐 → 공기가 들어옴'],
+['6-2','허파꽈리에서의 기체 교환은?','산소: 허파꽈리 → 모세혈관\n이산화 탄소: 모세혈관 → 허파꽈리'],
+['6-2','배설계를 이루는 기관은?','콩팥, 오줌관, 방광, 요도'],
+['6-2','콩팥단위의 구성은?','토리, 보먼주머니, 세뇨관'],
+['6-2','여과·재흡수·분비의 이동 방향은?','여과: 토리 → 보먼주머니\n재흡수: 세뇨관 → 모세혈관\n분비: 모세혈관 → 세뇨관'],
+['6-2','암모니아가 몸 밖으로 나가는 과정은?','단백질 분해 → 암모니아 → 간에서 요소로 → 콩팥에서 오줌으로'],
+['6-2','세포호흡이란?','세포에서 영양소가 산소와 반응해 물과 이산화 탄소로 분해되며 에너지를 얻는 과정 (마이토콘드리아)'],
+['6-2','세포호흡에 필요한 기관계 4가지와 역할은?','소화계(영양소 흡수), 호흡계(산소 흡수·이산화 탄소 배출), 순환계(운반), 배설계(요소 배설)'],
+['8-1','시차란?','관측자의 위치가 달라질 때 먼 배경에 대해 가까운 물체의 위치가 다르게 보이는 각도'],
+['8-1','연주 시차란?','지구에서 6개월 간격으로 관측한 별의 시차의 1/2'],
+['8-1','1 pc의 뜻은?','연주 시차가 1″인 별까지의 거리 (약 3.26광년)'],
+['8-1','연주 시차가 0.2″인 별까지의 거리는?','5 pc (1 ÷ 0.2)'],
+['8-1','별까지의 거리가 3배가 되면 밝기는?','1/9배 (거리의 제곱에 반비례)'],
+['8-1','겉보기 등급과 절대 등급의 뜻은?','겉보기 등급: 눈에 보이는 밝기 등급\n절대 등급: 10 pc에 있다고 가정한 밝기 등급'],
+['8-1','1등급과 6등급의 밝기 차이는?','100배 (1등급 차이마다 약 2.5배)'],
+['8-1','별의 색을 표면 온도가 낮은 것부터 나열하면?','적색, 주황색, 황색, 황백색, 백색, 청백색, 청색'],
+['8-2','우리은하의 모양과 태양계의 위치는?','위에서 보면 막대 구조와 나선팔, 옆에서 보면 원반 모양 / 지름 약 30000 pc, 태양계는 중심에서 약 8500 pc 떨어진 나선팔'],
+['8-2','성운 3종류의 특징은?','방출 성운: 스스로 빛(붉은색)\n반사 성운: 별빛 반사(푸른색)\n암흑 성운: 별빛을 가로막아 어둡게'],
+['8-2','산개 성단과 구상 성단의 차이는?','산개: 수십~수만 개, 듬성듬성, 파란 별, 나선팔\n구상: 수만~수십만 개, 공 모양 빽빽, 붉은 별, 은하 중심부·구형 공간'],
+['8-2','우주 팽창을 밝힌 과학자와 근거는?','허블 — 외부 은하들이 우리은하로부터 멀어지고 있음'],
+['8-2','풍선 모형에서 풍선 표면과 붙임딱지는?','풍선 표면: 우주 공간\n붙임딱지: 은하'],
+['8-2','우주 탐사 기술이 실생활에 쓰인 예는?','태양 전지, 형상 기억 합금 인공 관절, 적외선 온도계, 메모리 폼']
+];
+
+let unit='all',view='note';
+const $=id=>document.getElementById(id);
+const inU=x=>unit==='all'||x===unit;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+$('units').innerHTML=[['all','전체']].concat(Object.entries(U)).map(([v,n])=>'<button class="chip" data-u="'+v+'" aria-pressed="'+(v==='all')+'">'+n+'</button>').join('');
+
+function renderNotes(){
+  $('notes').innerHTML=NOTES.filter(n=>inU(n.u)).map(n=>'<article class="unit"><h2><small>'+n.p+'</small>'+n.t+'</h2><p class="goal">'+n.goal+'</p>'+n.s.map(([h,b])=>'<div class="sec"><h3>'+h+'</h3>'+b+'</div>').join('')+'</article>').join('');
+}
+
+let oxSet=[],oxAns={};
+function buildOX(only){
+  const base=OX.map((q,i)=>i).filter(i=>inU(OX[i][0]));
+  oxSet=shuffle(only?base.filter(i=>oxAns[i]===false):base);
+  if(only&&!oxSet.length){$('oxm').textContent='틀린 문제가 없어요!';oxSet=shuffle(base)}
+  oxAns={};renderOX();
+}
+function renderOX(){
+  $('oxlist').innerHTML=oxSet.map((i,n)=>{const q=OX[i],a=oxAns[i],cls=a===undefined?'':(' done '+(a?'right':'wrong'));
+    return '<div class="q'+cls+'" data-i="'+i+'"><div class="u">'+(n+1)+'. '+U[q[0]]+'</div><p>'+q[1]+'</p><button class="ob" data-v="1" aria-label="O">O</button><button class="ob" data-v="0" aria-label="X">X</button><div class="ex"><b>'+(a?'정답!':'오답 — 정답은 '+(q[2]?'O':'X'))+'</b> '+q[3]+'</div></div>'}).join('');
+  const done=Object.keys(oxAns).length,ok=Object.values(oxAns).filter(Boolean).length;
+  $('oxs').textContent=ok+' / '+done;
+  if(done&&done===oxSet.length)$('oxm').textContent='끝! '+oxSet.length+'문제 중 '+ok+'개 맞혔어요.';
+}
+$('oxlist').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;const i=+b.closest('.q').dataset.i;oxAns[i]=(+b.dataset.v)===OX[i][2];renderOX()});
+$('oxre').onclick=()=>{$('oxm').textContent='맞으면 O, 틀리면 X를 골라 보세요.';buildOX(false)};
+$('oxwrong').onclick=()=>buildOX(true);
+
+/* 서술형 채점용 핵심어 (CARD 순서와 같음, | 는 '또는') */
+const KW=[
+['구별|고유','성질'],['밀도','용해도','녹는점','끓는점'],['질량','부피','나누|÷|단위부피'],['2.7'],['100g|100','최대','질량|녹을'],['최대|더이상','더녹을|더'],['온도','높을수록|높으면','작아|낮을수록|압력'],['고체','액체','기체'],['압력','끓는점','높'],
+['한종류|한가지','두가지|섞'],['순물질','일정','혼합물'],['밀도','가라앉|뜨|뜸'],['밀도','아래층|꼭지','위층|입구'],['녹|용해','온도|증발','고체|석출'],['가열|기체|기화','냉각|액화','끓는점|액체'],['에탄올','끓는점','낮'],
+['코','숨관','허파'],['갈비뼈','가로막','압력|부피'],['산소','이산화탄소','모세혈관|허파꽈리'],['콩팥','오줌관','방광','요도'],['토리','보먼','세뇨관'],['여과','재흡수','분비'],['암모니아','간','요소','콩팥|오줌'],['영양소','산소','에너지'],['소화','호흡','순환','배설'],
+['관측자|위치','각도'],['6개월|6','1/2|절반'],['연주시차','1','거리|3.26'],['5'],['1/9|9'],['보이는|눈','10'],['100'],['적색','주황','황','백','청'],
+['막대|나선팔','원반','8500|중심'],['방출','반사','암흑'],['산개','구상','공|빽빽|듬성'],['허블','멀어'],['우주공간|우주','은하'],['태양전지|태양','관절|형상기억','온도계|적외선|메모리']
+];
+
+const norm=s=>s.toLowerCase().replace(/[\s.,·‘’“”'"\-\/()~!?:;…①②③④⑤]/g,'');
+function grade(i,txt){
+  const t=norm(txt||'');const res=KW[i].map(g=>({lab:g.split('|')[0],hit:!!t&&g.split('|').some(w=>t.includes(norm(w)))}));
+  const r=res.filter(x=>x.hit).length/res.length;return{r,res,lv:r>=.75?'ok':r>=.4?'half':'no'};
+}
+const LV={ok:'정답!',half:'부분 정답',no:'다시 외워요'};
+const kwHTML=res=>res.map(x=>'<span class="kw '+(x.hit?'hit':'miss')+'">'+(x.hit?'✓ ':'✗ ')+x.lab+'</span>').join('');
+
+let cSet=[],ci=0,cRes={},cAll=null;
+function buildCards(sh,only){cAll=CARD.map((c,i)=>i).filter(i=>inU(CARD[i][0]));cSet=only?cAll.filter(i=>cRes[i]&&cRes[i]!=='ok'):cAll.slice();
+  if(only&&!cSet.length){$('cm').textContent='틀린 카드가 없어요!';cSet=cAll.slice()}
+  if(sh)cSet=shuffle(cSet);ci=0;renderCard()}
+function renderCard(){
+  const c=CARD[cSet[ci]];$('card').classList.remove('open');
+  $('cu').textContent=U[c[0]];$('cq').textContent=c[1];$('ca').textContent='모범 답안\n'+c[2];
+  $('cin').value='';$('cin').disabled=false;$('cfb').className='fb';$('cfb').innerHTML='';$('cgo').textContent='채점하기';
+  $('cs').textContent=(ci+1)+' / '+cSet.length;$('cp').style.width=((ci+1)/cSet.length*100)+'%';
+  const ok=cAll.filter(i=>cRes[i]==='ok').length,bad=cAll.filter(i=>cRes[i]&&cRes[i]!=='ok').length;
+  $('cst').textContent='맞힌 카드 '+ok+'장 · 틀리거나 부분 정답 '+bad+'장 · 안 푼 카드 '+(cAll.length-ok-bad)+'장';
+}
+function checkCard(){
+  if($('card').classList.contains('open')){nextCard();return}
+  const i=cSet[ci],g=grade(i,$('cin').value);cRes[i]=g.lv;
+  $('cfb').className='fb on';$('cfb').innerHTML='<span class="v '+g.lv+'">'+LV[g.lv]+'</span>핵심어 '+g.res.filter(x=>x.hit).length+'/'+g.res.length+'<br>'+kwHTML(g.res)+(g.lv!=='ok'?'<br><button class="link" id="cfix">내 답도 맞아요 (정답 처리)</button>':'');
+  $('card').classList.add('open');$('cin').disabled=true;$('cgo').textContent='다음 문제';
+  const f=$('cfix');if(f)f.onclick=()=>{cRes[i]='ok';f.remove();$('cfb').querySelector('.v').className='v ok';$('cfb').querySelector('.v').textContent='정답 처리됨'};
+}
+const nextCard=()=>{ci=(ci+1)%cSet.length;renderCard();$('cin').focus()};
+$('cgo').onclick=checkCard;$('cnext').onclick=nextCard;
+$('cprev').onclick=()=>{ci=(ci-1+cSet.length)%cSet.length;renderCard()};
+$('cshuf').onclick=()=>buildCards(true);
+$('cwrong').onclick=()=>buildCards(true,true);
+$('cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();checkCard()}});
+
+/* ===== 모의 시험 ===== */
+const TIME={10:12,20:25,30:35};let eN=20,EX=null,eTimer=null;
+const scopeName=()=>unit==='all'?'전체 범위 (1-1, 2-2, 3단원)':U[unit];
+function bestTxt(){let b=null;try{b=JSON.parse(localStorage.getItem('sc2best')||'null')}catch(_){}
+  $('ebest').textContent=b?'이 기기에서의 최고 점수: '+b.s+'점 ('+b.d+', '+b.scope+')':'';}
+function setupExam(){$('escope').textContent='출제 범위: '+scopeName()+' — 위쪽 단원 버튼으로 바꿀 수 있어요.';bestTxt()}
+document.querySelector('#esetup .opt').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;eN=+b.dataset.n;document.querySelectorAll('#esetup .opt .chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+const NUM='①②③④⑤';
+function makeMC(pool,used){
+  const want=Math.random()<.5;const tgt=pool.filter(i=>OX[i][2]===(want?1:0)&&!used.has(i)),oth=pool.filter(i=>OX[i][2]!==(want?1:0));
+  if(!tgt.length||oth.length<2)return null;const a=shuffle(tgt)[0];used.add(a);
+  const opts=shuffle([a].concat(shuffle(oth).slice(0,4)));
+  const scope=[...new Set(opts.map(i=>OX[i][0]))];
+  return{t:'mc',stem:(scope.length===1?U[scope[0]].replace(/^\S+ /,'')+'에 관한 설명으로 ':'다음 설명 중 ')+(want?'적절한 것은?':'적절하지 않은 것은?'),opts,ans:opts.indexOf(a),a,want,u:OX[a][0]};
+}
+const mcEx=q=>'정답 '+NUM[q.ans]+': '+OX[q.a][3]+(q.want?'':'\n(나머지는 모두 맞는 설명이에요.)');
+const MODE={normal:'모의 시험',retry:'오답 다시 풀기',similar:'유사 유형 풀기'};
+function runExam(qs,mode){
+  const lim=mode==='normal'?TIME[qs.length]:Math.max(3,Math.ceil(qs.length*1.3));
+  EX={qs,r:{},lim,end:Date.now()+lim*60000,scope:scopeName(),mode};
+  $('emode').textContent=MODE[mode];
+  $('esetup').hidden=true;$('eres').hidden=true;$('erun').hidden=false;renderExam();tick();clearInterval(eTimer);eTimer=setInterval(tick,1000);window.scrollTo(0,0);
+}
+const wrongQs=()=>EX.res.filter(x=>x.lv!=='ok').map(x=>x.q);
+function retryExam(){const w=wrongQs();if(!w.length)return;
+  runExam(shuffle(w).map(q=>{if(q.t!=='mc')return Object.assign({},q);const opts=shuffle(q.opts);return Object.assign({},q,{opts,ans:opts.indexOf(q.a)})}),'retry')}
+function similarExam(){const w=wrongQs();if(!w.length)return;
+  const usedOX=new Set(),usedCA=new Set();
+  EX.qs.forEach(q=>{if(q.t==='mc'){usedOX.add(q.a)}if(q.t==='ox')usedOX.add(q.i);if(q.t==='sa')usedCA.add(q.i)});
+  const per=w.length<5?2:1,out=[];
+  const oxPool=u=>OX.map((x,i)=>i).filter(i=>OX[i][0]===u);
+  const pickOX=u=>{const c=shuffle(oxPool(u).filter(i=>!usedOX.has(i)))[0];if(c===undefined)return null;usedOX.add(c);return{t:'ox',i:c,u}};
+  const pickMC=u=>{const m=makeMC(oxPool(u),usedOX);return m};
+  const pickSA=u=>{let c=shuffle(CARD.map((x,i)=>i).filter(i=>CARD[i][0]===u&&!usedCA.has(i)))[0];
+    if(c===undefined)c=shuffle(CARD.map((x,i)=>i).filter(i=>CARD[i][0]===u))[0];usedCA.add(c);return{t:'sa',i:c,u}};
+  w.forEach(q=>{for(let k=0;k<per;k++){let n=null;
+    if(q.t==='sa')n=pickSA(q.u);
+    if(q.t==='ox')n=pickOX(q.u)||pickMC(q.u);
+    if(q.t==='mc'){for(let t=0;t<4&&!n;t++)n=pickMC(q.u);if(!n)n=pickOX(q.u)}
+    if(!n)n=pickSA(q.u);
+    n.from=q.t;out.push(n)}});
+  const order={mc:0,ox:1,sa:2};out.sort((a,b)=>order[a.t]-order[b.t]);runExam(out,'similar');
+}
+function startExam(){
+  const ox=shuffle(OX.map((q,i)=>i).filter(i=>inU(OX[i][0]))),ca=shuffle(CARD.map((q,i)=>i).filter(i=>inU(CARD[i][0])));
+  const nMC=Math.round(eN*.4),nSA=Math.round(eN*.3);const qs=[],used=new Set();
+  for(let k=0;k<nMC*3&&qs.length<nMC;k++){const m=makeMC(ox,used);if(m)qs.push(m)}
+  ca.slice(0,nSA).forEach(i=>qs.push({t:'sa',i,u:CARD[i][0]}));
+  ox.filter(i=>!used.has(i)).forEach(i=>{if(qs.length<eN)qs.push({t:'ox',i,u:OX[i][0]})});
+  ca.slice(nSA).forEach(i=>{if(qs.length<eN)qs.push({t:'sa',i,u:CARD[i][0]})});
+  const order={mc:0,ox:1,sa:2};qs.sort((a,b)=>order[a.t]-order[b.t]);
+  runExam(qs,'normal');
+}
+function tick(){const s=Math.max(0,Math.round((EX.end-Date.now())/1000));$('etime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  $('etime').classList.toggle('low',s<=60);if(s<=0)submitExam();}
+const answered=()=>EX.qs.filter((q,n)=>EX.r[n]!==undefined&&EX.r[n]!=='').length;
+function eprog(){$('eprog').textContent=answered()+' / '+EX.qs.length+' 문항 답함';$('esubmit').textContent='제출하기';$('esubmit').dataset.sure=''}
+function qHead(q,n){return '<span class="n">'+(n+1)+'.</span><span class="tag">'+({mc:'선택형',ox:'OX',sa:'서술형'})[q.t]+' · '+U[q.u]+(q.from?' · '+({mc:'선택형',ox:'OX',sa:'서술형'})[q.from]+' 오답의 유사 문제':'')+'</span>'}
+function renderExam(){
+  $('elist').innerHTML=EX.qs.map((q,n)=>{const r=EX.r[n];let b='';
+    if(q.t==='mc')b='<p class="stem">'+q.stem+'</p>'+q.opts.map((i,j)=>'<button class="mc" data-n="'+n+'" data-v="'+j+'" aria-pressed="'+(r===j)+'"><span class="no">'+NUM[j]+'</span><span>'+OX[i][1]+'</span></button>').join('');
+    if(q.t==='ox')b='<p class="stem">'+OX[q.i][1]+'</p><button class="ob" data-n="'+n+'" data-v="1" aria-pressed="'+(r===1)+'">O</button><button class="ob" data-n="'+n+'" data-v="0" aria-pressed="'+(r===0)+'">X</button>';
+    if(q.t==='sa')b='<p class="stem">'+CARD[q.i][1]+'</p><textarea data-n="'+n+'" placeholder="답을 쓰세요" aria-label="'+(n+1)+'번 답"></textarea>';
+    return '<div class="eq" id="eq'+n+'">'+qHead(q,n)+b+'</div>'}).join('');
+  EX.qs.forEach((q,n)=>{if(q.t==='sa'&&EX.r[n])document.querySelector('#eq'+n+' textarea').value=EX.r[n]});eprog();
+}
+$('elist').addEventListener('click',e=>{const b=e.target.closest('.mc,.ob');if(!b)return;const n=+b.dataset.n;EX.r[n]=+b.dataset.v;
+  document.querySelectorAll('#eq'+n+' .mc,#eq'+n+' .ob').forEach(x=>x.setAttribute('aria-pressed',x===b));eprog()});
+$('elist').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){EX.r[+e.target.dataset.n]=e.target.value;eprog()}});
+$('esubmit').onclick=()=>{const left=EX.qs.length-answered();if(left&&!$('esubmit').dataset.sure){$('esubmit').dataset.sure='1';$('esubmit').textContent='안 푼 문제 '+left+'개 — 그래도 제출';return}submitExam()};
+$('equit').onclick=()=>{clearInterval(eTimer);EX=null;$('erun').hidden=true;$('esetup').hidden=false;setupExam()};
+function submitExam(){
+  if(!EX||EX.done)return;EX.done=1;clearInterval(eTimer);const per=100/EX.qs.length;let tot=0,okN=0;
+  EX.res=EX.qs.map((q,n)=>{const r=EX.r[n];let s=0,html='',lv;
+    if(q.t==='mc'){s=r===q.ans?1:0;html='<p class="stem">'+q.stem+'</p>'+q.opts.map((i,j)=>'<div class="mc'+(j===q.ans?' ans':'')+(j===r?' mine':'')+'"><span class="no">'+NUM[j]+'</span><span>'+OX[i][1]+'</span></div>').join('')+'<div class="rv">'+mcEx(q)+'</div>'}
+    if(q.t==='ox'){s=r===OX[q.i][2]?1:0;html='<p class="stem">'+OX[q.i][1]+'</p><div class="rv">내 답: '+(r===undefined?'(안 씀)':r?'O':'X')+' · 정답: '+(OX[q.i][2]?'O':'X')+'\n'+OX[q.i][3]+'</div>'}
+    if(q.t==='sa'){const g=grade(q.i,r);s=g.r;const esc=String(r||'(안 씀)').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+      html='<p class="stem">'+CARD[q.i][1]+'</p><div class="rv">내 답: '+esc+'</div><div style="margin-top:6px">'+kwHTML(g.res)+'</div><div class="rv">모범 답안\n'+CARD[q.i][2]+'</div>'}
+    lv=s>=1?'ok':s>0?'half':'bad';if(s>=1)okN++;tot+=s*per;return{lv,html,q,n}});
+  const sc=Math.round(tot);EX.score=sc;
+  $('erun').hidden=true;$('eres').hidden=false;$('escore').textContent=sc+'점';
+  const mm=Math.round((EX.lim*60000-Math.max(0,EX.end-Date.now()))/60000);
+  $('esum').textContent=MODE[EX.mode]+' · '+EX.scope+' · '+EX.qs.length+'문항 중 '+okN+'문항 완전 정답 · 약 '+mm+'분 걸림'+(sc>=90?' — 훌륭해요!':sc>=70?' — 틀린 문제만 다시 보세요.':' — 개념 노트로 돌아가 복습해요.');
+  if(EX.mode==='normal')try{const b=JSON.parse(localStorage.getItem('sc2best')||'null');if(!b||sc>b.s){const d=new Date();localStorage.setItem('sc2best',JSON.stringify({s:sc,d:(d.getMonth()+1)+'/'+d.getDate(),scope:EX.scope}))}}catch(_){}
+  const wn=wrongQs().length;['eretry','esim'].forEach(id=>{$(id).disabled=!wn;$(id).style.opacity=wn?1:.4});
+  $('eretry').textContent='오답 다시 풀기'+(wn?' ('+wn+')':'');$('esim').textContent='유사 유형 풀기'+(wn?' ('+(wn<5?wn*2:wn)+')':'');
+  $('ewrongonly').dataset.o='';$('ewrongonly').textContent='틀린 문제만 보기';
+  renderRev(false);window.scrollTo(0,0);
+}
+function renderRev(only){$('erev').innerHTML=EX.res.filter(x=>!only||x.lv!=='ok').map(x=>'<div class="eq '+x.lv+'">'+qHead(x.q,x.n)+' <b style="color:var(--'+(x.lv==='ok'?'ok':x.lv==='half'?'blue':'red')+')">'+(x.lv==='ok'?'정답':x.lv==='half'?'부분 정답':'오답')+'</b>'+x.html+'</div>').join('')||'<p class="help">틀린 문제가 없어요!</p>'}
+$('ewrongonly').onclick=()=>{const o=$('ewrongonly').dataset.o!=='1';$('ewrongonly').dataset.o=o?'1':'';$('ewrongonly').textContent=o?'전체 문제 보기':'틀린 문제만 보기';renderRev(o)};
+$('eagain').onclick=()=>{$('eres').hidden=true;$('esetup').hidden=false;setupExam()};
+$('estart').onclick=startExam;$('eretry').onclick=retryExam;$('esim').onclick=similarExam;
+const setTop=()=>document.documentElement.style.setProperty('--toph',(document.querySelector('.top').offsetHeight+8)+'px');
+new ResizeObserver(setTop).observe(document.querySelector('.top'));
+
+$('units').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;unit=b.dataset.u;
+  document.querySelectorAll('#units .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderNotes();buildOX(false);buildCards(false);if(!EX||EX.done){$('eres').hidden=true;$('erun').hidden=true;$('esetup').hidden=false}setupExam();window.scrollTo(0,0)});
+function show(v){view=v;['note','ox','card','exam'].forEach(x=>{$('v-'+x).hidden=x!==v;$('t-'+x).setAttribute('aria-selected',x===v)});
+  $('sheet').hidden=v!=='note';try{localStorage.setItem('sc2view',v)}catch(_){}}
+['note','ox','card','exam'].forEach(x=>$('t-'+x).onclick=()=>show(x));
+$('sheet').onclick=()=>{const on=document.body.classList.toggle('cover');$('sheet').setAttribute('aria-pressed',on);$('sheet').textContent=on?'빨간 시트 걷기':'빨간 시트 덮기';document.querySelectorAll('.k.show').forEach(x=>x.classList.remove('show'))};
+$('notes').addEventListener('click',e=>{const s=e.target.closest('.k');if(s&&document.body.classList.contains('cover'))s.classList.toggle('show')});
+
+renderNotes();buildOX(false);buildCards(false);setupExam();
+let saved='note';try{saved=localStorage.getItem('sc2view')||'note'}catch(_){}
+show(['note','ox','card','exam'].includes(saved)?saved:'note');
+}
+</script>
+</body>
+</html>
