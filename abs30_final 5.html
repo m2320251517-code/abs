@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1012">
+<title>ABS 리플레이 심판</title>
+<style>
+:root{--bg:#0e1012;--s1:#171a1d;--s2:#1f2327;--line:#2a2f35;--tx:#eceef0;--mut:#8b939d;--acc:#f2c230;--strike:#e5484d;--ball:#3bb381;--foul:#f2c230;--out:#c9ced4;--safe:#4c8dff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);overscroll-behavior:none;font-family:"Pretendard Variable","Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{min-height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--s1);border-radius:10px;padding:10px 12px;transition:background .15s,border-color .15s,transform .08s;touch-action:manipulation}
+button:active{transform:scale(.97)}button:hover:not(:disabled){background:var(--s2);border-color:#3a4047}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+/* 위쪽 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{display:flex;align-items:center;gap:9px;min-width:0}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--tx);border-radius:8px;font-style:normal;font-weight:800;font-size:.66rem;letter-spacing:.04em;flex:none}
+.logo b{display:block;font-size:.92rem;font-weight:800;letter-spacing:.04em;line-height:1.1;white-space:nowrap}
+.logo small{display:block;margin-top:2px;font-size:.58rem;color:var(--mut);letter-spacing:.14em;font-weight:600;white-space:nowrap}
+.tb{display:flex;gap:6px;flex:none}.tb button{padding:8px 11px;font-size:.8rem;font-weight:700}
+#state{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;border-radius:6px;padding:5px 9px;background:var(--s1);border:1px solid var(--line);color:var(--mut)}
+#state::before{content:"";width:7px;height:7px;border-radius:50%;background:#59616b}
+#state.idle{color:var(--tx)}#state.idle::before{background:var(--ball)}
+#state.rec{color:#fff;border-color:#5a2c2f}#state.rec::before{background:var(--strike);animation:pulse 1s infinite}
+#state.rev{color:var(--tx)}#state.rev::before{background:var(--acc)}
+@keyframes pulse{50%{opacity:.2}}
+/* 전광판 */
+.score{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
+.inn b{display:block;font-size:1.25rem;font-weight:800;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+.inn span{display:block;font-size:.76rem;color:var(--mut);font-weight:600;margin-top:3px;white-space:nowrap}
+.cnt{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.cnt button{display:flex;align-items:center;gap:4px;padding:4px 5px;border:0;background:none;border-radius:6px}
+.cnt button span{width:12px;font-size:.76rem;font-weight:800;color:var(--mut);text-align:left}
+.cnt i{width:15px;height:15px;border-radius:50%;border:1.5px solid #3d444c;background:transparent}
+.cnt .b i.on{background:var(--ball);border-color:var(--ball)}.cnt .s i.on{background:var(--foul);border-color:var(--foul)}.cnt .o i.on{background:var(--strike);border-color:var(--strike)}
+.pc{text-align:right}.pc b{display:block;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.pc span{display:block;font-size:.68rem;color:var(--mut);font-weight:600;margin-top:3px;white-space:nowrap}
+/* 화면 */
+.hero{background:var(--s1);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stage-wrap{background:#000;display:flex;justify-content:center}
+#stage{position:relative;overflow:hidden;width:100%;height:300px;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoomer{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#zoomer video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;background:#000}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chip{position:absolute;z-index:2;pointer-events:none;font-weight:700;border-radius:6px;padding:4px 8px;background:#000b;font-size:.72rem;color:#fff;font-variant-numeric:tabular-nums}
+#camChip{top:8px;left:8px;color:#cfd4da}
+#recChip{top:8px;right:8px;background:var(--strike)}
+#zoomChip{top:8px;right:8px}
+#markChip{bottom:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#markChip.in{background:#5a1f23e6}#markChip.out{background:#16402fe6}
+#call{position:absolute;z-index:3;inset:0;display:none;place-items:center;pointer-events:none;text-align:center}
+#call.on{display:grid}
+#call b{display:block;font-size:clamp(2.2rem,12vw,4.4rem);font-weight:900;letter-spacing:.02em;padding:.05em .36em;border-radius:12px;color:#fff;animation:pop .25s ease-out both}
+#call small{display:block;margin-top:8px;font-size:1rem;font-weight:800;color:#fff;background:#000c;border-radius:8px;padding:4px 10px}
+#call.strike b{background:var(--strike)}#call.ball b{background:var(--ball)}#call.foul b{background:var(--foul);color:#141414}#call.out b{background:#eceef0;color:#141414}#call.safe b{background:var(--safe)}#call.none b{background:#59616b}
+@keyframes pop{from{transform:scale(.82);opacity:0}}
+#startCam{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:12px;padding:20px;text-align:center;background:#0e1012}
+#startCam button{font-size:1.05rem;font-weight:800;padding:15px 22px;border:0;background:var(--tx);color:#0b0d0e;border-radius:12px}
+#startCam p{margin:0;color:var(--mut);font-size:.8rem;line-height:1.55;max-width:320px}
+#msg{margin:0;padding:7px 12px;height:calc(2.8em + 14px);overflow:hidden;font-size:.78rem;line-height:1.4;color:#d7dbe0;border-top:1px solid var(--line);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* 리플레이 조작 */
+#repBar{padding:6px 8px 6px;display:grid;gap:6px;border-top:1px solid var(--line);background:var(--s1)}
+.seekwrap{position:relative;height:30px}
+/* 막대: 손잡이(22px) 중심이 다니는 길 = 양쪽 11px 안쪽. 도착 표시도 같은 길 위에 그림 */
+#seekTrack{position:absolute;left:11px;right:11px;top:12px;height:6px;border-radius:3px;background:#3a4047;pointer-events:none}
+#segMark{position:absolute;top:12px;height:6px;background:#f2c23070;border-radius:3px;pointer-events:none}
+#peakMark{position:absolute;top:4px;width:3px;height:22px;margin-left:-1.5px;background:var(--strike);border-radius:2px;pointer-events:none}
+#seek{position:absolute;inset:0;z-index:1;width:100%;height:30px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none}
+#seek::-webkit-slider-runnable-track{height:30px;background:transparent;border:0}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:4px;border-radius:50%;background:var(--acc);border:3px solid #0e1012;box-shadow:0 0 0 1px #f2c23099}
+#seek::-moz-range-track{height:30px;background:transparent;border:0}
+#seek::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #0e1012}
+.rb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.rb button{padding:8px 2px;font-size:.8rem;font-weight:700;white-space:nowrap}
+#rPlay{background:var(--tx);color:#0b0d0e;border:0}
+.rb2{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:6px;align-items:center}
+.rb2 button{padding:7px 2px;font-size:.74rem;font-weight:700;white-space:nowrap}
+.rb2 button.on{border-color:var(--acc);color:var(--acc)}
+#rTime{font-size:.74rem;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;min-width:62px}
+/* 판정 버튼 */
+.dock{display:grid;gap:8px}
+#go{width:100%;padding:15px;font-size:1.12rem;font-weight:800;letter-spacing:.03em;border:0;border-radius:12px;color:#0b0d0e;background:var(--tx);display:flex;align-items:center;justify-content:center;gap:10px}
+#go::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--strike)}
+#go.rec{background:var(--strike);color:#fff}#go.rec::before{border-radius:3px;background:#fff}
+#judge{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#judge button{padding:12px 4px;font-size:.98rem;font-weight:800;border-radius:11px;border-width:1.5px}
+#judge .strike{border-color:#6e2b2f;color:#ff8a8e}#judge .ball{border-color:#1f5a41;color:#6be0a8}
+#judge .foul{border-color:#6b5717;color:var(--foul)}#judge .out{border-color:#4a5058;color:#eceef0}
+#judge .safe{border-color:#244a8a;color:#8fb4ff}#judge .none{color:var(--mut)}
+#judge .undo{color:var(--mut);font-weight:700;font-size:.9rem}#judge .undo.armed{color:#fff;background:#5a1f23;border-color:var(--strike)}
+.judgeHead{display:flex;justify-content:space-between;align-items:baseline;font-size:.74rem;color:var(--mut);font-weight:700;letter-spacing:.06em;padding:0 2px}
+.sub{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sub button{font-size:.76rem;font-weight:700;padding:9px 4px}
+#viewBar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#viewBar button{font-weight:800;padding:14px 6px}
+#viewBar #vClose{background:var(--tx);color:#0b0d0e;border:0}
+#paStrip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:28px;font-size:.72rem;color:var(--mut)}
+#paStrip b{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:14px;font-size:.74rem;color:#0b0d0e;font-weight:800}
+#paStrip b.strike{background:var(--strike);color:#fff}#paStrip b.ball{background:var(--ball)}#paStrip b.foul{background:var(--foul)}#paStrip b.out{background:var(--out)}#paStrip b.safe{background:var(--safe);color:#fff}
+#paStrip .last{margin-left:auto;color:var(--tx);font-weight:700}
+/* 시트(설정·기록) */
+.sheet{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:760px;max-height:88dvh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:14px 14px max(20px,env(safe-area-inset-bottom))}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sh h2{margin:0;font-size:1rem}
+.sec{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0;background:var(--s1)}
+.sec h3{margin:10px 0 2px;font-size:.68rem;letter-spacing:.16em;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sec h3+.row{border-top:0}
+.row b{display:block;font-size:.88rem}.row span{display:block;font-size:.72rem;color:var(--mut);margin-top:2px;line-height:1.4}
+.row select,.row input[type=number]{flex:none;max-width:56%;background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:96px}
+.row input[type=range]{width:150px;accent-color:var(--acc)}
+.row button{font-size:.8rem;font-weight:700;white-space:nowrap}
+.sw{position:relative;width:46px;height:28px;flex:none}.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw i{position:absolute;inset:0;border-radius:14px;background:#3a4047;transition:.2s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--ball)}.sw input:checked+i::after{transform:translateX(18px)}
+.danger{color:var(--strike)!important;border-color:#5a2c2f!important}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
+.kv div{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--s1)}.kv b{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}.kv span{font-size:.66rem;color:var(--mut);white-space:nowrap}
+.half{margin:12px 0 4px;font-size:.72rem;font-weight:800;letter-spacing:.1em;color:var(--acc)}
+.pa{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.pa .who{font-size:.8rem;font-weight:700;min-width:58px}.pa .res{margin-left:auto;font-size:.78rem;font-weight:800}
+.pa button{padding:4px 8px;font-size:.72rem;font-weight:800;border-radius:12px;min-width:30px}
+.pa button.strike{background:#3a1a1c;border-color:#6e2b2f;color:#ff8a8e}.pa button.ball{background:#123224;border-color:#1f5a41;color:#6be0a8}.pa button.foul{background:#33290b;border-color:#6b5717;color:var(--foul)}
+.pa button.out{border-color:#4a5058}.pa button.safe{background:#14264a;border-color:#244a8a;color:#8fb4ff}.pa button.none{color:var(--mut)}
+.pa button.nov{opacity:.55}
+.note{font-size:.72rem;color:var(--mut);line-height:1.5;margin:8px 2px}
+/* 판정 중(세로): 전광판 대신 판정 줄에 카운트를 보여 주고 화면을 크게 */
+body.review .score{display:none}
+/* 작은 세로 화면(아이폰 SE·작은 안드로이드): 판정 중에는 안내 문구·타석 줄을 숨기고 버튼을 조금 줄여 영상을 크게 */
+@media (orientation:portrait) and (max-height:740px){
+  body.review #msg,body.review #paStrip{display:none}
+  body.review #judge button{padding:9px 4px;font-size:.92rem}
+  body.review #repBar{gap:5px;padding:5px 8px}
+  body.review .rb button{padding:7px 2px}body.review .rb2 button{padding:6px 2px}
+}
+/* 가로 화면(삼각대): 왼쪽 큰 화면, 오른쪽에 전광판·리플레이 조작·판정 버튼 */
+@media (orientation:landscape) and (max-height:600px){
+  .app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,38%);grid-template-rows:repeat(5,auto) 1fr;column-gap:10px;row-gap:6px;align-items:start}
+  .hero{display:contents}
+  .stage-wrap{grid-column:1;grid-row:1/-1;border-radius:12px;overflow:hidden;align-self:start}
+  .top{grid-column:2;grid-row:1}.logo small{display:none}.logo b{font-size:.84rem}.logo i{width:28px;height:28px}
+  .score{grid-column:2;grid-row:2}
+  body.review #msg,body.review #paStrip{display:none}
+  #repBar{grid-column:2;grid-row:3;border:1px solid var(--line);border-radius:12px}
+  #msg{grid-column:2;grid-row:4;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+  .dock{grid-column:2;grid-row:5}
+  #judge button{padding:8px 2px;font-size:.86rem}#go{padding:12px}.rb button{padding:7px 2px}.rb2 button{padding:6px 2px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><i>ABS</i><div><b>리플레이 심판</b><small>MANUAL CALL · REPLAY</small></div></div>
+    <span id="state">카메라 꺼짐</span>
+    <div class="tb"><button id="histBtn">기록</button><button id="setBtn">설정</button></div>
+  </header>
+
+  <section class="score" aria-label="전광판">
+    <div class="inn"><b id="inn">1회초</b><span id="batter">1번 타자</span></div>
+    <div class="cnt">
+      <button class="b" id="cB" aria-label="볼 개수 (눌러서 고치기)"><span>B</span><i></i><i></i><i></i></button>
+      <button class="s" id="cS" aria-label="스트라이크 개수 (눌러서 고치기)"><span>S</span><i></i><i></i></button>
+      <button class="o" id="cO" aria-label="아웃 개수 (눌러서 고치기)"><span>O</span><i></i><i></i></button>
+    </div>
+    <div class="pc"><b id="pc">0</b><span>투구 수</span></div>
+  </section>
+
+  <section class="hero">
+    <div class="stage-wrap">
+      <div id="stage">
+        <div id="zoomer"><video id="live" muted playsinline autoplay></video><video id="rep" muted playsinline preload="auto"></video></div>
+        <canvas id="ov"></canvas>
+        <span class="chip" id="camChip" hidden></span>
+        <span class="chip" id="recChip" hidden></span>
+        <span class="chip" id="zoomChip" hidden></span>
+        <span class="chip" id="markChip" hidden></span>
+        <div id="call"><div><b></b><small hidden></small></div></div>
+        <div id="startCam"><button id="camBtn">카메라 켜기</button><p>삼각대에 고정하고 카메라를 켜세요. "투구 시작"을 누르고 던진 뒤, 리플레이를 보면서 직접 판정합니다.</p></div>
+      </div>
+    </div>
+    <div id="repBar" hidden>
+      <div class="seekwrap"><span id="seekTrack"></span><span id="segMark" hidden></span><span id="peakMark" hidden></span><input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="리플레이 위치"></div>
+      <div class="rb"><button id="rBack" aria-label="0.5초 뒤로">−0.5초</button><button id="rPrev" aria-label="한 프레임 뒤로">◀ 1</button><button id="rPlay">멈춤</button><button id="rNext" aria-label="한 프레임 앞으로">1 ▶</button><button id="rFwd" aria-label="0.5초 앞으로">+0.5초</button></div>
+      <div class="rb2"><button id="rSpeed">¼배</button><button id="rSeg" class="on">도착 구간</button><button id="rZoom">확대 1×</button><button id="rSave">영상 저장</button><span id="rTime">0.00초</span></div>
+    </div>
+    <p id="msg" aria-live="polite">카메라를 켜세요.</p>
+  </section>
+
+  <section class="dock">
+    <button id="go" disabled>투구 시작</button>
+    <div class="judgeHead" id="judgeHead" hidden><span>판정</span><span id="judgeInfo"></span></div>
+    <div id="judge" hidden>
+      <button data-c="S" class="strike">스트라이크</button>
+      <button data-c="B" class="ball">볼</button>
+      <button data-c="F" class="foul">파울</button>
+      <button data-c="SW" class="strike">헛스윙</button>
+      <button data-c="IPO" class="out">인플레이 아웃</button>
+      <button data-c="H" class="safe">안타·출루</button>
+      <button data-c="HBP" class="safe">사구</button>
+      <button data-c="NC" class="none">노카운트</button>
+      <button id="jUndo" class="undo">되돌리기</button>
+    </div>
+    <div id="viewBar" hidden><button id="vClose">라이브로 돌아가기</button><button id="vFix">이 판정 고치기</button></div>
+    <div class="sub" id="sub"><button id="lastRep" disabled>지난 투구 다시 보기</button><button id="noVid" disabled>영상 없이 판정</button><button id="undo" disabled>되돌리기</button></div>
+    <div id="paStrip"></div>
+  </section>
+</div>
+
+<div id="sheet" class="sheet" hidden><div>
+  <div class="sh"><h2>설정</h2><button id="sheetClose">닫기</button></div>
+  <div class="sec"><h3>카메라 화질</h3>
+    <div class="row"><div><b>해상도</b><span>높을수록 확대했을 때 공이 선명합니다(1080p 권장, 4K는 파일이 큼). 기기가 못 하면 가능한 최고로 맞춥니다</span></div>
+      <select id="qSel"><option value="2160">4K</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option></select></div>
+    <div class="row"><div><b>초당 프레임</b><span>60fps면 공이 존을 지나는 순간을 두 배 촘촘하게 봅니다. 기기가 못 하면 30fps</span></div>
+      <select id="fpsSel"><option value="60">60fps</option><option value="30">30fps</option></select></div>
+    <div class="row" id="shutterRow" hidden><div><b>빠른 셔터</b><span>공이 덜 번집니다. 화면이 어두워지면 끄세요</span></div><label class="sw"><input id="shutter" type="checkbox"><i></i></label></div>
+    <div class="row" id="zoomRow" hidden><div><b>카메라 줌</b><span id="camZoomVal">1.0×</span></div><input type="range" id="camZoom" min="1" max="2" step="0.1" value="1"></div>
+    <div class="row"><div><b>현재 카메라</b><span id="camInfo">꺼짐</span></div><button id="camRe">다시 연결</button></div>
+  </div>
+  <div class="sec"><h3>녹화 · 리플레이</h3>
+    <div class="row"><div><b>자동 녹화 끝</b><span>"투구 시작" 뒤 이 시간이 지나면 스스로 멈추고 리플레이를 보여 줍니다</span></div>
+      <select id="autoSel"><option value="3">3초</option><option value="4">4초</option><option value="5">5초</option><option value="6">6초</option><option value="8">8초</option><option value="10">10초</option><option value="0">직접 멈춤</option></select></div>
+    <div class="row"><div><b>리플레이 기본 속도</b><span>공이 존을 지나는 장면을 느리게</span></div>
+      <select id="spdSel"><option value="0.125">⅛배</option><option value="0.25">¼배</option><option value="0.5">½배</option><option value="1">1배</option></select></div>
+    <div class="row"><div><b>도착 장면부터 반복</b><span>존 둘레 움직임이 가장 큰 순간(공 도착·포구)을 찾아 그 앞뒤만 반복합니다</span></div><label class="sw"><input id="segOn" type="checkbox" checked><i></i></label></div>
+    <div class="row"><div><b>판정 후 바로 다음 투구 대기</b><span>끄면 판정한 뒤에도 리플레이 화면에 남습니다</span></div><label class="sw"><input id="autoLive" type="checkbox" checked><i></i></label></div>
+  </div>
+  <div class="sec"><h3>스트라이크 존</h3>
+    <div class="row"><div><b>존 표시</b><span>라이브·리플레이 화면에 존 상자와 9칸 선</span></div><label class="sw"><input id="zoneOn" type="checkbox" checked><i></i></label></div>
+    <div class="row"><div><b>홈플레이트로 존 맞추기</b><span>플레이트 앞 모서리 양 끝을 누르면 그 위에 KBO ABS 비율로 존을 만듭니다</span></div><button id="plateBtn">플레이트 지정</button></div>
+    <div class="row"><div><b>타자 키</b><span>존 높이: 키의 27.04%~55.75%</span></div><input id="batH" type="number" min="120" max="210" step="1" value="175"></div>
+    <div class="row"><div><b>존 상자 직접 조정</b><span>끌어서 옮기고 모서리를 끌어 크기를 바꿉니다</span></div><button id="zoneEdit">위치 조정</button></div>
+    <div class="row"><div><b>공 크기</b><span>리플레이에서 공 위치를 찍을 때 그리는 원 크기</span></div>
+      <select id="ballSel"><option value="3.65">야구공 (7.3cm)</option><option value="3.35">테니스공 (6.7cm)</option><option value="3.6">연식·소프트 (7.2cm)</option></select></div>
+  </div>
+  <div class="sec"><h3>음성</h3>
+    <div class="row"><div><b>판정 읽어 주기</b><span>스트라이크·볼·볼넷·삼진·공수 교대</span></div><label class="sw"><input id="voiceOn" type="checkbox" checked><i></i></label></div>
+    <div class="row"><div><b>볼카운트도 읽기</b><span>예: "볼. 투 볼 원 스트라이크"</span></div><label class="sw"><input id="countOn" type="checkbox" checked><i></i></label></div>
+    <div class="row"><div><b>목소리</b><span id="voiceInfo"></span></div><select id="voiceSel"></select></div>
+  </div>
+  <div class="sec"><h3>경기</h3>
+    <div class="row"><div><b>이닝</b><span>공수 교대는 3아웃이면 자동</span></div><div style="display:flex;gap:6px"><select id="innSel"></select><select id="halfSel"><option value="top">초</option><option value="bot">말</option></select></div></div>
+    <div class="row"><div><b>타순</b><span>지금 타석에 선 타자</span></div><select id="batSel"></select></div>
+    <div class="row"><div><b>새 경기</b><span>카운트·이닝·기록을 모두 지웁니다 (영상 포함)</span></div><button id="newGame" class="danger">새 경기</button></div>
+  </div>
+  <p class="note">영상은 이 기기 메모리에만 있고 앱을 닫으면 사라집니다. 남길 영상은 리플레이에서 "영상 저장"을 누르세요. 카운트와 판정 기록은 저장되어 다시 열어도 이어집니다.</p>
+</div></div>
+
+<div id="hist" class="sheet" hidden><div>
+  <div class="sh"><h2>판정 기록</h2><button id="histClose">닫기</button></div>
+  <div class="kv" id="stats"></div>
+  <div id="histList"></div>
+  <p class="note">투구를 누르면 그 리플레이를 다시 봅니다 (흐린 것은 영상이 지워진 투구).</p>
+</div></div>
+<script>
+/* 볼카운트·아웃·이닝 규칙 (수동 판정용)
+   - 볼 4개 → 볼넷, 스트라이크 3개 → 삼진(아웃)
+   - 파울은 2스트라이크 전까지만 스트라이크로 셈 (2스트라이크 뒤 파울은 카운트 그대로)
+   - 인플레이 아웃 → 아웃, 안타·출루 / 사구 → 타자 출루
+   - 아웃 3개 → 공수 교대 (초 → 말 → 다음 이닝 초)
+   - 노카운트 → 아무것도 바뀌지 않음 (투구 수에도 안 셈) */
+(function (root) {
+  'use strict';
+  const CALLS = {
+    S: { label: '스트라이크', kind: 'strike', color: 'strike' },
+    SW: { label: '헛스윙', kind: 'strike', color: 'strike' },
+    B: { label: '볼', kind: 'ball', color: 'ball' },
+    F: { label: '파울', kind: 'foul', color: 'foul' },
+    IPO: { label: '인플레이 아웃', kind: 'out', color: 'out' },
+    H: { label: '안타·출루', kind: 'safe', color: 'safe' },
+    HBP: { label: '사구', kind: 'safe', color: 'safe' },
+    NC: { label: '노카운트', kind: 'none', color: 'none' }
+  };
+  const RESULTS = { K: '삼진', KS: '헛스윙 삼진', BB: '볼넷', OUT: '아웃', H: '안타·출루', HBP: '사구' };
+
+  function newGame() {
+    return { inning: 1, top: true, outs: 0, balls: 0, strikes: 0, order: { top: 1, bot: 1 }, pitches: { top: 0, bot: 0 }, no: 0 };
+  }
+  const clone = s => JSON.parse(JSON.stringify(s));
+  const half = s => (s.top ? 'top' : 'bot');
+
+  /* 한 번의 판정을 적용: 새 상태와 무슨 일이 있었는지(events)를 돌려줌. 원래 상태는 바꾸지 않음 */
+  function apply(s0, call) {
+    if (!CALLS[call]) throw new Error('알 수 없는 판정: ' + call);
+    const s = clone(s0), h = half(s), ev = { call, label: CALLS[call].label, result: null, resultLabel: null, batter: s.order[h], inning: s.inning, top: s.top, change: false, counted: call !== 'NC', foul2: false };
+    if (call === 'NC') return { state: s, ev };
+    s.pitches[h]++; s.no++;
+    let end = null;
+    if (call === 'S' || call === 'SW') { s.strikes++; if (s.strikes >= 3) { s.outs++; end = call === 'SW' ? 'KS' : 'K'; } }
+    else if (call === 'B') { s.balls++; if (s.balls >= 4) end = 'BB'; }
+    else if (call === 'F') { if (s.strikes < 2) s.strikes++; else ev.foul2 = true; }
+    else if (call === 'IPO') { s.outs++; end = 'OUT'; }
+    else if (call === 'H') end = 'H';
+    else if (call === 'HBP') end = 'HBP';
+    if (end) {
+      ev.result = end; ev.resultLabel = RESULTS[end];
+      s.order[h] = s.order[h] % 9 + 1; s.balls = 0; s.strikes = 0;
+      if (s.outs >= 3) { ev.change = true; s.outs = 0; if (s.top) s.top = false; else { s.top = true; s.inning++; } }
+    }
+    return { state: s, ev };
+  }
+
+  const NUM = ['노', '원', '투', '쓰리'];
+  /* 음성으로 읽을 말: 판정 + (타석이 끝나지 않았으면) 볼카운트 */
+  function speech(ev, s, withCount) {
+    let t;
+    if (ev.call === 'NC') return '노카운트';
+    if (ev.result === 'K') t = '스트라이크! 삼진 아웃';
+    else if (ev.result === 'KS') t = '헛스윙 삼진 아웃';
+    else if (ev.result === 'BB') t = '볼넷';
+    else if (ev.result === 'OUT') t = '아웃';
+    else if (ev.result === 'H') t = '안타';
+    else if (ev.result === 'HBP') t = '몸에 맞는 공';
+    else t = ev.call === 'SW' ? '헛스윙 스트라이크' : ev.label;
+    if (ev.change) t += '. 쓰리 아웃, 공수 교대';
+    else if (withCount && !ev.result) t += '. ' + (s.balls === 3 && s.strikes === 2 ? '풀카운트' : NUM[s.balls] + ' 볼 ' + NUM[s.strikes] + ' 스트라이크');
+    return t;
+  }
+  const halfLabel = s => s.inning + '회' + (s.top ? '초' : '말');
+
+  const api = { CALLS, RESULTS, newGame, apply, speech, halfLabel, clone };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RULES = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+'use strict';
+/* ABS 리플레이 심판: 투구 시작 → 녹화 → (자동/직접) 멈춤 → 느린 리플레이를 보며 직접 판정 → 볼카운트·아웃·이닝 자동 계산 */
+const $ = id => document.getElementById(id);
+const live = $('live'), rep = $('rep'), stage = $('stage'), zoomer = $('zoomer'), ov = $('ov'), octx = ov.getContext('2d');
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 */ } };
+const say = t => { $('msg').textContent = t; };
+const log = t => { try { console.info('[ump] ' + t); } catch (e) { /* 무시 */ } };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const PLATE = 43.18, SIDE = 2, ZTOP = .5575, ZBOT = .2704;
+
+/* ---------- 설정 ---------- */
+const SET = Object.assign({ q: '1080', fps: 60, auto: 5, speed: .25, seg: true, autoLive: true, zoneOn: true, ballR: 3.65, voice: true, count: true, voiceName: '', shutter: false, camZoom: 1, batH: 175 }, load('ump.set', {}));
+const saveSet = () => keep('ump.set', SET);
+
+/* ---------- 경기 상태 ---------- */
+/* 저장된 값이 깨졌거나 모양이 다르면 새 경기로 (앱이 멈추지 않게) */
+const isInt = v => Number.isInteger(v) && v >= 0;
+const validGame = g => !!g && typeof g === 'object' && isInt(g.inning) && g.inning >= 1 && typeof g.top === 'boolean' && isInt(g.outs) && g.outs < 3 && isInt(g.balls) && g.balls < 4 && isInt(g.strikes) && g.strikes < 3
+  && !!g.order && isInt(g.order.top) && isInt(g.order.bot) && !!g.pitches && isInt(g.pitches.top) && isInt(g.pitches.bot);
+let G = load('ump.game', null); if (!validGame(G)) G = RULES.newGame(); if (!isInt(G.no)) G.no = 0;
+let recs = load('ump.recs', []), undoStack = load('ump.undo', []), seq = Number(load('ump.seq', 0)) || 0;
+if (!Array.isArray(recs)) recs = []; if (!Array.isArray(undoStack)) undoStack = [];
+undoStack = undoStack.filter(u => u && validGame(u.prev));
+const nextId = () => { seq++; keep('ump.seq', seq); return seq; };
+const saveGame = () => { if (undoStack.length > 300) undoStack = undoStack.slice(-300); keep('ump.game', G); keep('ump.recs', recs); keep('ump.undo', undoStack); };
+
+/* ---------- 음성 ---------- */
+const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window;
+let voices = [], voiceUnlocked = false;
+function voiceScore(v) {
+  const n = (v.name || '').toLowerCase(); let sc = 0;
+  if (/^ko/i.test(v.lang) || /korean|한국/i.test(v.name)) sc += 100; else return -1;
+  if (/natural|neural|premium|enhanced|향상|프리미엄|online/.test(n)) sc += 40;
+  if (/google/.test(n)) sc += 30;
+  if (/yuna|유나|sora|소라|sunhi|injoon|hyunsu|seoyeon/.test(n)) sc += 20;
+  return sc + (v.localService ? 0 : 5);
+}
+const pickVoice = () => (SET.voiceName && voices.find(v => v.name === SET.voiceName)) || voices.filter(v => voiceScore(v) >= 0).sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+function loadVoices() {
+  if (!hasTTS) { $('voiceInfo').textContent = '이 브라우저는 음성을 지원하지 않습니다'; return; }
+  voices = speechSynthesis.getVoices() || [];
+  const ko = voices.filter(v => voiceScore(v) >= 0).sort((a, b) => voiceScore(b) - voiceScore(a)), sel = $('voiceSel');
+  sel.replaceChildren(new Option('자동 (가장 자연스러운 한국어)', ''), ...ko.map(v => new Option(v.name + (v.localService ? '' : ' · 온라인'), v.name)));
+  sel.value = ko.some(v => v.name === SET.voiceName) ? SET.voiceName : '';
+  const cur = pickVoice(); $('voiceInfo').textContent = ko.length ? '현재: ' + (cur ? cur.name : '기본') : '한국어 음성이 없어 기본 음성을 씁니다';
+}
+function unlockVoice() { if (voiceUnlocked || !hasTTS) return; try { const u = new SpeechSynthesisUtterance(''); u.volume = 0; u.lang = 'ko-KR'; speechSynthesis.speak(u); voiceUnlocked = true; } catch (e) { /* 무시 */ } }
+let lastSpoken = '', speakTimer = 0;
+function speak(text, force) {
+  lastSpoken = text; clearTimeout(speakTimer);
+  if (!hasTTS || (!SET.voice && !force)) return;
+  const go = () => { try { const u = new SpeechSynthesisUtterance(text), v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ko-KR'; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) { /* 음성 실패해도 계속 */ } };
+  /* 말하는 중에 끊고 바로 말하면 일부 안드로이드 크롬에서 소리가 안 나서, 끊은 뒤 잠깐 쉬고 말함 */
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); speakTimer = setTimeout(go, 80); } else go(); } catch (e) { /* 무시 */ }
+}
+if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; setTimeout(loadVoices, 800); } else loadVoices();
+
+/* ---------- 상태 ---------- */
+let mode = 'off';            /* off | idle | rec | save | review | edit | plate */
+let stream = null, track = null, camBusy = false, vw = 0, vh = 0, camFps = 30;
+let rec = null, pending = null, rv = null, mark = null, platePts = [], noVid = false, discardAt = -1e9;
+const clips = new Map();     /* id → { url, blob, size, mime, w, h, fps, peak, dur } (메모리에만) */
+/* 영상은 메모리에만 두므로 기기 메모리에 맞춰 최근 것만 남김 (메모리 4GB → 약 190MB, 모르면 200MB) */
+const CLIP_MAX = 30, CLIP_BYTES = navigator.deviceMemory ? clamp(navigator.deviceMemory * 48e6, 120e6, 320e6) : 200e6;
+
+/* ---------- 존(화면 비율 좌표, 화면 방향별로 따로) ---------- */
+const ZONES = load('ump.zone', {}), CALZ = load('ump.calz', {});
+const okey = () => (vw && vh && vw >= vh ? 'l' : 'p');
+const defZone = () => (okey() === 'p' ? { x: .42, y: .5, w: .16, h: .11 } : { x: .445, y: .44, w: .11, h: .18 });
+const zone = () => ZONES[okey()] || defZone();
+const cmPx = () => { const c = CALZ[okey()]; return c ? c.s * vw : zone().w * vw / (PLATE + 2 * SIDE); }; /* 홈플레이트 깊이에서 1cm = 몇 픽셀(영상 기준) */
+function applyCalz() {
+  const c = CALZ[okey()]; if (!c || !vw) return;
+  const s = c.s * vw, cx = c.cx * vw, gy = c.gy * vh, hw = (PLATE / 2 + SIDE) * s, top = gy - SET.batH * ZTOP * s, bot = gy - SET.batH * ZBOT * s;
+  ZONES[okey()] = { x: (cx - hw) / vw, y: top / vh, w: 2 * hw / vw, h: Math.max(.01, (bot - top) / vh) }; keep('ump.zone', ZONES);
+}
+
+/* ---------- 카메라 (화질 우선) ---------- */
+const QUAL = { 2160: [3840, 2160], 1440: [2560, 1440], 1080: [1920, 1080], 720: [1280, 720] };
+async function camera() {
+  unlockVoice();
+  if (camBusy || mode === 'rec' || mode === 'save') return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return say('이 환경에서는 카메라를 쓸 수 없습니다. https 주소를 Safari나 Chrome에서 여세요.');
+  camBusy = true; $('camBtn').disabled = true;
+  try {
+    release();
+    const q = QUAL[SET.q] ? SET.q : '1080', fps60 = Number(SET.fps) >= 60, base = { facingMode: { ideal: 'environment' }, resizeMode: 'none' }; /* resizeMode none: 원래 화각 그대로(잘라 내지 않음) */
+    const sizes = Object.keys(QUAL).map(Number).filter(k => k <= Number(q)).sort((a, b) => b - a), tries = [];
+    for (const k of sizes) {
+      const [w, h] = QUAL[k];
+      if (fps60) tries.push(Object.assign({}, base, { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 60, min: 50 } }));
+      tries.push(Object.assign({}, base, { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: fps60 ? 60 : 30 } }));
+    }
+    tries.push(base);
+    let err = null; stream = null;
+    for (const v of tries) { try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: v }); break; } catch (e) { err = e; stream = null; } }
+    if (!stream) throw err || new Error('NoCamera');
+    track = stream.getVideoTracks()[0];
+    live.srcObject = stream; live.muted = true; live.playsInline = true;
+    await live.play().catch(() => {});
+    if (!live.videoWidth) await once(live, 'loadedmetadata', 1500);
+    extras();
+    const st = track && track.getSettings ? track.getSettings() : {};
+    vw = live.videoWidth || st.width || 1280; vh = live.videoHeight || st.height || 720; camFps = st.frameRate ? Math.round(st.frameRate) : 30;
+    camInfo(); applyCalz(); $('startCam').hidden = true; keep('ump.cam', true);
+    if (track) { track.onended = () => { if (mode !== 'off' && !document.hidden) { say('카메라가 끊겼습니다. 다시 연결합니다.'); setTimeout(camera, 500); } }; }
+    /* 리플레이 판정 중에 (다른 앱에 갔다 와서) 카메라가 다시 켜져도 판정 화면은 그대로 둠 */
+    const inReview = mode === 'review';
+    if (!inReview) mode = 'idle'; else live.pause(); /* 판정 중에는 안 보이는 라이브 화면을 멈춰 둠(배터리·발열) */
+    wake(); layoutStage(); ui();
+    if (!inReview) say('준비됐습니다. 투수가 준비되면 "투구 시작"을 누르세요. ' + (SET.auto ? SET.auto + '초 뒤 자동으로 멈추고 리플레이를 보여 줍니다.' : '던진 뒤 "투구 끝"을 누르세요.'));
+  } catch (e) {
+    $('startCam').hidden = false;
+    say('카메라 연결 실패: ' + (e && e.name || '오류') + '. 카메라 권한을 허용한 뒤 "카메라 켜기"를 다시 누르세요.');
+  } finally { camBusy = false; $('camBtn').disabled = false; }
+}
+function release() { if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* 무시 */ } }); stream = null; track = null; }
+function caps() { try { return track && track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { return {}; } }
+/* 초점·셔터·줌: 되는 기기에서만 */
+function extras() {
+  const c = caps(), adv = [];
+  if (c.focusMode && c.focusMode.includes && c.focusMode.includes('continuous')) adv.push({ focusMode: 'continuous' });
+  const fast = !!(c.exposureMode && c.exposureMode.includes && c.exposureMode.includes('manual') && c.exposureTime);
+  $('shutterRow').hidden = !fast;
+  if (fast) adv.push(SET.shutter ? { exposureMode: 'manual', exposureTime: Math.max(c.exposureTime.min || 1, Math.min(c.exposureTime.max || 20, 20)) } : { exposureMode: c.exposureMode.includes('continuous') ? 'continuous' : c.exposureMode[0] });
+  if (c.zoom && c.zoom.max > c.zoom.min) {
+    const z = $('camZoom'); z.min = c.zoom.min; z.max = Math.min(c.zoom.max, 10); z.step = c.zoom.step || .1; $('zoomRow').hidden = false;
+    const v = clamp(Number(SET.camZoom) || c.zoom.min, c.zoom.min, Number(z.max)); z.value = v; $('camZoomVal').textContent = Number(v).toFixed(1) + '×';
+    adv.push({ zoom: v });
+  } else $('zoomRow').hidden = true;
+  if (adv.length && track) track.applyConstraints({ advanced: adv }).catch(() => {});
+}
+function camInfo() {
+  const st = track && track.getSettings ? track.getSettings() : {};
+  const t = (live.videoWidth || st.width || 0) + '×' + (live.videoHeight || st.height || 0) + ' · ' + (st.frameRate ? Math.round(st.frameRate) : '?') + 'fps';
+  $('camChip').textContent = t; $('camInfo').textContent = mode === 'off' && !stream ? '꺼짐' : t + ' · 녹화 ' + (bitrate() / 1e6).toFixed(0) + 'Mbps';
+}
+async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) { /* 지원하지 않는 기기 */ } }
+const once = (el, ev, ms) => new Promise(ok => { let t = 0; const h = () => { clearTimeout(t); el.removeEventListener(ev, h); ok(true); }; el.addEventListener(ev, h); t = setTimeout(() => { el.removeEventListener(ev, h); ok(false); }, ms); });
+/* 라이브 영상 크기(화면 회전 등)를 다시 읽음. 리플레이 중에 돌아갔으면 라이브로 돌아올 때 맞춤 */
+function syncLiveDims() {
+  if (!live.videoWidth || !live.videoHeight || (live.videoWidth === vw && live.videoHeight === vh)) return false;
+  const turned = (live.videoWidth >= live.videoHeight) !== (vw >= vh);
+  vw = live.videoWidth; vh = live.videoHeight; camInfo(); if (turned) applyCalz();
+  return true;
+}
+live.addEventListener('resize', () => { if (mode !== 'review' && syncLiveDims()) layoutStage(); });
+
+/* ---------- 화면 배치 ---------- */
+const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+const LAND = () => matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+const appEl = document.querySelector('.app'); let layoutRaf = 0;
+/* 화면에 버튼까지 다 들어오도록 남는 높이만큼 영상 크기를 정함 (스크롤 없이) */
+function layoutStage() {
+  const w0 = mode === 'review' && rv ? (rep.videoWidth || rv.clip.w) : vw, h0 = mode === 'review' && rv ? (rep.videoHeight || rv.clip.h) : vh;
+  const a = w0 && h0 ? w0 / h0 : 9 / 16, wrap = stage.parentElement, bs = getComputedStyle(document.body);
+  const pad = parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom);
+  cancelAnimationFrame(layoutRaf); layoutRaf = 0;
+  document.body.classList.toggle('review', mode === 'review');
+  /* 영상 칸을 뺀 나머지 높이 = 앱 높이 − 지금 영상 칸 높이 (한 번만 재서 레이아웃 계산을 줄임) */
+  const wrapW = wrap.clientWidth, rest = appEl.offsetHeight - stage.offsetHeight;
+  const avail = LAND() ? innerHeight - pad : innerHeight - pad - rest;
+  const maxH = Math.max(LAND() ? 160 : 200, avail);
+  let w = wrapW, h = w / a; if (h > maxH) { h = maxH; w = h * a; }
+  const W = Math.round(w) + 'px', H = Math.round(h) + 'px';
+  if (stage.style.width !== W) stage.style.width = W;
+  if (stage.style.height !== H) stage.style.height = H;
+  /* 겹쳐 그리는 캔버스는 크기가 바뀔 때만 새로 만듦 (바꿀 때마다 메모리를 새로 잡음) */
+  const d = DPR(), cw = Math.round(Math.round(w) * d), chh = Math.round(Math.round(h) * d);
+  if (ov.width !== cw || ov.height !== chh) { ov.width = cw; ov.height = chh; }
+  octx.setTransform(d, 0, 0, d, 0, 0);
+  applyZoom(); draw();
+}
+/* 주소창이 들어가고 나올 때 resize 가 연달아 와도 한 화면에 한 번만 계산 */
+addEventListener('resize', () => { if (mode !== 'off' && !layoutRaf) layoutRaf = requestAnimationFrame(layoutStage); });
+
+/* ---------- 리플레이 확대(화면 좌표 변환) ---------- */
+let Z = { z: 1, tx: 0, ty: 0 };
+const SW = () => stage.clientWidth || 1, SH = () => stage.clientHeight || 1;
+function applyZoom() {
+  const w = SW(), h = SH();
+  Z.tx = clamp(Z.tx, w - w * Z.z, 0); Z.ty = clamp(Z.ty, h - h * Z.z, 0);
+  zoomer.style.transform = Z.z === 1 ? '' : 'translate(' + Z.tx + 'px,' + Z.ty + 'px) scale(' + Z.z + ')';
+  $('zoomChip').hidden = !(mode === 'review' && Z.z > 1); $('zoomChip').textContent = '확대 ' + Z.z.toFixed(1).replace('.0', '') + '× · 끌어서 이동';
+  $('rZoom').textContent = '확대 ' + (Z.z > 1 ? Z.z.toFixed(1).replace('.0', '') : '1') + '×'; $('rZoom').classList.toggle('on', Z.z > 1);
+}
+function zoomAt(z, nx, ny) { const w = SW(), h = SH(); Z.z = clamp(z, 1, 6); Z.tx = w / 2 - nx * w * Z.z; Z.ty = h / 2 - ny * h * Z.z; applyZoom(); draw(); }
+const resetZoom = () => { Z = { z: 1, tx: 0, ty: 0 }; applyZoom(); };
+const toScr = (nx, ny) => { const k = mode === 'review' ? Z : { z: 1, tx: 0, ty: 0 }; return [nx * SW() * k.z + k.tx, ny * SH() * k.z + k.ty]; };
+const toNorm = e => { const r = stage.getBoundingClientRect(), k = mode === 'review' ? Z : { z: 1, tx: 0, ty: 0 }; return { x: ((e.clientX - r.left) - k.tx) / k.z / SW(), y: ((e.clientY - r.top) - k.ty) / k.z / SH() }; };
+
+/* ---------- 겹쳐 그리기: 존·플레이트·공 표시 ---------- */
+function line(pts, close) { octx.beginPath(); pts.forEach((p, i) => (i ? octx.lineTo(p[0], p[1]) : octx.moveTo(p[0], p[1]))); if (close) octx.closePath(); }
+function draw() {
+  const w = SW(), h = SH(); octx.clearRect(0, 0, w, h);
+  if (mode === 'off') return;
+  const cz = CALZ[okey()], z = zone(), k = mode === 'review' ? Z.z : 1;
+  if (cz && (SET.zoneOn || mode === 'plate')) {
+    const s = cz.s * vw, hw = PLATE / 2 * s, dep = hw * .55, cx = cz.cx * vw, gy = cz.gy * vh, N = (x, y) => toScr(x / vw, y / vh);
+    line([N(cx - hw, gy), N(cx + hw, gy), N(cx + hw, gy - dep * .45), N(cx, gy - dep), N(cx - hw, gy - dep * .45)], true);
+    octx.fillStyle = 'rgba(255,255,255,.10)'; octx.fill(); octx.lineWidth = 1.2; octx.strokeStyle = 'rgba(255,255,255,.55)'; octx.stroke();
+  }
+  if (SET.zoneOn || mode === 'edit') {
+    const [x0, y0] = toScr(z.x, z.y), [x1, y1] = toScr(z.x + z.w, z.y + z.h);
+    octx.lineWidth = 1; octx.strokeStyle = 'rgba(255,255,255,.35)';
+    for (let i = 1; i < 3; i++) { const gx = x0 + (x1 - x0) * i / 3, gy = y0 + (y1 - y0) * i / 3; line([[gx, y0], [gx, y1]]); octx.stroke(); line([[x0, gy], [x1, gy]]); octx.stroke(); }
+    octx.lineWidth = 3.5; octx.strokeStyle = 'rgba(0,0,0,.55)'; octx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    octx.lineWidth = 2; octx.strokeStyle = mode === 'edit' ? '#f2c230' : '#ffffff'; octx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    if (mode === 'edit') { octx.fillStyle = '#f2c230'; for (const [hx, hy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) { octx.beginPath(); octx.arc(hx, hy, 9, 0, 7); octx.fill(); } }
+  }
+  if (mode === 'plate') {
+    octx.fillStyle = '#f2c230'; for (const p of platePts) { const [px, py] = toScr(p.x, p.y); octx.beginPath(); octx.arc(px, py, 7, 0, 7); octx.fill(); }
+  }
+  if (mode === 'review' && mark) {
+    const r = SET.ballR * cmPx() / vw * w * k, [mx, my] = toScr(mark.x, mark.y), m = markInfo();
+    octx.lineWidth = 2.5; octx.strokeStyle = m.touch ? '#ff5a5f' : '#3bdc93';
+    octx.beginPath(); octx.arc(mx, my, Math.max(3, r), 0, 7); octx.stroke();
+    octx.beginPath(); octx.moveTo(mx - 4, my); octx.lineTo(mx + 4, my); octx.moveTo(mx, my - 4); octx.lineTo(mx, my + 4); octx.stroke();
+  }
+}
+/* 찍은 공이 존에 걸치는지(공 가장자리 기준) */
+function markInfo() {
+  if (!mark) return null;
+  const z = zone(), X = mark.x * vw, Y = mark.y * vh, L = z.x * vw, R = (z.x + z.w) * vw, T = z.y * vh, B = (z.y + z.h) * vh, c = cmPx(), r = SET.ballR * c;
+  const dx = Math.max(L - X, 0, X - R), dy = Math.max(T - Y, 0, Y - B), d = Math.hypot(dx, dy), inside = d === 0;
+  const depth = inside ? Math.min(X - L, R - X, Y - T, B - Y) : 0;
+  return { touch: d <= r, inside, cm: inside ? depth / c : (r - d) / c };
+}
+function markUi() {
+  const m = markInfo(), el = $('markChip');
+  el.hidden = !(mode === 'review' && m);
+  if (!m) return;
+  el.className = 'chip ' + (m.touch ? 'in' : 'out');
+  el.textContent = m.inside ? '존 안 · 가장자리까지 ' + m.cm.toFixed(1) + 'cm (스트라이크 쪽)' : m.touch ? '존에 ' + m.cm.toFixed(1) + 'cm 걸침 (스트라이크 쪽)' : '존 밖 ' + (-m.cm).toFixed(1) + 'cm (볼 쪽)';
+}
+
+/* ---------- 녹화 ---------- */
+function pickMime() {
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+  for (const m of ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* 다음 */ } }
+  return '';
+}
+function bitrate() { const st = track && track.getSettings ? track.getSettings() : {}; const px = (st.width || vw || 1280) * (st.height || vh || 720), f = st.frameRate || camFps || 30; return Math.round(clamp(px * f * .12, 4e6, 40e6)); }
+function startPitch() {
+  unlockVoice();
+  if (mode !== 'idle' || !stream) return;
+  if (!window.MediaRecorder) return say('이 브라우저는 영상 녹화를 지원하지 않습니다. "영상 없이 판정"으로 판정하세요.');
+  const mime = pickMime(); let mr = null;
+  /* 키프레임 0.25초마다: 리플레이에서 한 프레임씩·막대로 옮길 때 훨씬 빨리 뜸 (지원하는 브라우저만, 나머지는 무시) */
+  try { mr = new MediaRecorder(stream, Object.assign(mime ? { mimeType: mime } : {}, { videoBitsPerSecond: bitrate(), videoKeyFrameIntervalDuration: 250 })); }
+  catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { return say('녹화를 시작하지 못했습니다 (' + e2.name + '). 화질을 낮춰 보세요.'); } }
+  const r = rec = { mr, chunks: [], t0: performance.now(), act: [], prev: null, lastM: 0, busy: false, mime: mr.mimeType || mime || 'video/webm', w: vw, h: vh, fps: camFps, stopped: false, done: false };
+  mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+  mr.onstart = () => { r.t0 = performance.now(); };
+  mr.onstop = () => finishRec(r);
+  mr.onerror = e => { say('녹화 오류: ' + ((e && e.error && e.error.name) || '알 수 없음') + '. 화질을 낮춰 보세요.'); stopPitch(); };
+  try { mr.start(250); } catch (e) { rec = null; return say('녹화를 시작하지 못했습니다 (' + e.name + ').'); }
+  mode = 'rec'; ui();
+  if (SET.auto > 0) r.timer = setTimeout(stopPitch, SET.auto * 1000);
+  r.tick = setInterval(recTick, 100); recTick();
+  const step = meta => { if (rec !== r || r.stopped) return; try { measure(r, meta); } catch (e) { /* 무시 */ } nextFrame(step); };
+  nextFrame(step);
+  say('녹화 중 — 던지세요. ' + (SET.auto ? SET.auto + '초 뒤 자동으로 멈춥니다.' : '던진 뒤 "투구 끝"을 누르세요.'));
+}
+const nextFrame = f => (live.requestVideoFrameCallback ? live.requestVideoFrameCallback((now, meta) => f(meta)) : requestAnimationFrame(() => f(null)));
+function recTick() {
+  if (!rec) return; const t = (performance.now() - rec.t0) / 1000;
+  $('recChip').textContent = '● 녹화 ' + t.toFixed(1) + '초' + (SET.auto ? ' / ' + SET.auto + '초' : '');
+  $('go').textContent = '투구 끝' + (SET.auto ? ' · ' + Math.max(0, SET.auto - t).toFixed(1) + '초 뒤 자동' : '');
+}
+/* ---------- 녹화 중 존 둘레 움직임 재기 (공 도착·포구 순간 추정) ----------
+   가볍게: 초당 30번 이하. 되는 브라우저는 영상 프레임에서 존 둘레만 복사해 밝기(Y)만 씀(전체 화면을 캔버스로 옮기지 않음).
+   안 되면(회전 정보가 붙은 프레임 등) 40×40 캔버스로 줄여 그려서 읽음 */
+const A_N = 40, A_MS = 30;
+const aCv = document.createElement('canvas'); aCv.width = aCv.height = A_N; const aCtx = aCv.getContext('2d', { willReadFrequently: true });
+let vfOK = typeof VideoFrame === 'function';
+function aRegion() {
+  const z = zone(), s = Math.min(Math.max(z.w * vw, z.h * vh) * 2, vw, vh);
+  return { s, sx: clamp((z.x + z.w / 2) * vw - s / 2, 0, vw - s), sy: clamp((z.y + z.h / 2) * vh - s / 2, 0, vh - s) };
+}
+function grabCanvas(g) {
+  aCtx.drawImage(live, g.sx, g.sy, g.s, g.s, 0, 0, A_N, A_N);
+  const d = aCtx.getImageData(0, 0, A_N, A_N).data, out = new Uint8Array(A_N * A_N);
+  for (let i = 0; i < out.length; i++) out[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+  return out;
+}
+async function grabFrame(g) {
+  const f = new VideoFrame(live);
+  try {
+    const vr = f.visibleRect, fmt = f.format || '', yuv = /^(I4|NV)/.test(fmt), rgb = /^(RGB|BGR)/.test(fmt);
+    if (!vr || (!yuv && !rgb) || f.rotation || f.flip || f.displayWidth !== vw || f.displayHeight !== vh || vr.width !== vw || vr.height !== vh) return null;
+    const side = Math.max(2, Math.floor(g.s) & ~1), rect = { x: (vr.x + Math.floor(g.sx)) & ~1, y: (vr.y + Math.floor(g.sy)) & ~1, width: side, height: side };
+    if (rect.x + side > vr.x + vr.width || rect.y + side > vr.y + vr.height) return null;
+    const buf = new Uint8Array(f.allocationSize({ rect })), lay = await f.copyTo(buf, { rect });
+    const off = lay[0].offset, st = lay[0].stride, cell = side / A_N, stp = Math.max(1, Math.floor(cell / 3)), out = new Uint8Array(A_N * A_N), bgr = fmt[0] === 'B';
+    for (let gy = 0; gy < A_N; gy++) {
+      const y0 = Math.floor(gy * cell), y1 = Math.max(y0 + 1, Math.floor((gy + 1) * cell));
+      for (let gx = 0; gx < A_N; gx++) {
+        const x0 = Math.floor(gx * cell), x1 = Math.max(x0 + 1, Math.floor((gx + 1) * cell)); let sum = 0, n = 0;
+        for (let y = y0; y < y1; y += stp) {
+          const row = off + y * st;
+          for (let x = x0; x < x1; x += stp) { if (yuv) sum += buf[row + x]; else { const p = row + x * 4; sum += bgr ? (buf[p + 2] * 77 + buf[p + 1] * 150 + buf[p] * 29) >> 8 : (buf[p] * 77 + buf[p + 1] * 150 + buf[p + 2] * 29) >> 8; } n++; }
+        }
+        out[gy * A_N + gx] = sum / n;
+      }
+    }
+    return out;
+  } finally { f.close(); }
+}
+function pushAct(r, cur, t) {
+  if (r.prev) { let sum = 0; for (let i = 0; i < cur.length; i++) sum += Math.abs(cur[i] - r.prev[i]); r.act.push({ t, a: sum / cur.length }); }
+  r.prev = cur;
+}
+function measure(r, meta) {
+  const now = performance.now(); if (r.busy || now - r.lastM < A_MS) return; r.lastM = now;
+  const ct = meta && meta.captureTime, t = ((ct && Math.abs(ct - now) < 1000 ? ct : now) - r.t0) / 1000, g = aRegion();
+  if (vfOK) {
+    r.busy = true;
+    grabFrame(g).then(cur => { r.busy = false; if (cur) pushAct(r, cur, t); else { vfOK = false; r.prev = null; } }, () => { r.busy = false; vfOK = false; r.prev = null; });
+    return;
+  }
+  pushAct(r, grabCanvas(g), t);
+}
+function findPeak(act) {
+  if (!act || act.length < 6) return null;
+  const sm = act.map((p, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - 1); j <= Math.min(act.length - 1, i + 1); j++) { s += act[j].a; n++; } return { t: p.t, a: s / n }; }).filter(p => p.t > .3);
+  if (!sm.length) return null;
+  const sorted = sm.map(p => p.a).sort((a, b) => a - b), med = sorted[sorted.length >> 1];
+  let best = sm[0]; for (const p of sm) if (p.a > best.a) best = p;
+  return best.a >= Math.max(1.5, med * 2.2) ? best.t : null;
+}
+function stopPitch() {
+  const r = rec; if (!r || r.stopped) return;
+  r.stopped = true; clearTimeout(r.timer); clearInterval(r.tick);
+  mode = 'save'; ui(); say('리플레이 준비 중…');
+  try { if (r.mr.state !== 'inactive') r.mr.stop(); else finishRec(r); } catch (e) { finishRec(r); }
+  setTimeout(() => { if (!r.done) finishRec(r); }, 2500); /* onstop 이 안 오는 기기 대비 */
+}
+function finishRec(r) {
+  if (r.done) return; r.done = true; if (rec === r) rec = null;
+  const type = (r.mime || 'video/webm').split(';')[0], blob = new Blob(r.chunks, { type });
+  if (!blob.size) { mode = 'idle'; ui(); return say('녹화된 영상이 없습니다. 다시 "투구 시작"을 누르거나 "영상 없이 판정"을 쓰세요.'); }
+  const id = nextId(), clip = { id, blob, url: URL.createObjectURL(blob), size: blob.size, mime: type, w: r.w, h: r.h, fps: r.fps, peak: findPeak(r.act), dur: (performance.now() - r.t0) / 1000 };
+  clips.set(id, clip); trimClips(id);
+  pending = { id }; openReview(clip, 'judge');
+}
+function trimClips(keepId) {
+  let total = 0; for (const c of clips.values()) total += c.size;
+  for (const [id, c] of clips) {
+    if (clips.size <= CLIP_MAX && total <= CLIP_BYTES) break;
+    if (id === keepId || (rv && rv.clip === c)) continue;
+    URL.revokeObjectURL(c.url); clips.delete(id); total -= c.size;
+    const r = recs.find(x => x.id === id); if (r) r.clip = false;
+  }
+  keep('ump.recs', recs);
+}
+
+/* ---------- 리플레이 ---------- */
+const SPEEDS = [1, .5, .25, .125], speedTxt = s => (s === 1 ? '1배' : s === .5 ? '½배' : s === .25 ? '¼배' : '⅛배');
+/* 한 프레임씩 옮기기: 화면에 실제로 나온 프레임의 시각(requestVideoFrameCallback)을 기준으로
+   영상에서 잰 프레임 간격의 1.5칸 앞(뒤로는 0.5칸 앞)을 찾아감 → 프레임 간격이 들쭉날쭉해도 정확히 한 장씩.
+   프레임이 빠진 곳이라 그대로면 같은 방향으로 한 칸 더. 빨리 여러 번 누르면 누른 만큼 이동 */
+let frameT = null, lastMeta = null, fdS = [], rvfcPaused = false;
+let stepS = null;
+/* 찾아가기 묶음: 앞의 찾아가기가 끝나기 전에 온 요청은 마지막 것만 (막대를 빨리 끌 때 버벅임 방지) */
+let seekBusy = false, seekWant = null, seekTimer = 0;
+const trackPos = p => 'calc(11px + (100% - 22px) * ' + clamp(p, 0, 1).toFixed(5) + ')';
+function frameDur() {
+  if (fdS.length >= 6) { const a = fdS.slice().sort((x, y) => x - y); return a[a.length >> 1]; }
+  return 1 / ((rv && rv.fps) || 30);
+}
+function resetSeek() { clearTimeout(seekTimer); seekBusy = false; seekWant = null; stepS = null; frameT = null; lastMeta = null; fdS = []; }
+async function openReview(clip, kind, recId) {
+  mode = 'review'; rv = { clip, kind, recId: recId || null, seg: false, segA: 0, segB: 0, peak: null, dur: clip.dur, fps: clip.fps || 30, speed: Number(SET.speed) || .25 };
+  mark = null; resetZoom(); resetSeek(); ui();
+  try { live.pause(); } catch (e) { /* 무시 */ } /* 안 보이는 라이브 화면은 멈춰 둠(배터리·발열) */
+  rep.muted = true; rep.loop = true; rep.src = clip.url;
+  const ok = await once(rep, 'loadedmetadata', 5000);
+  if (!ok) say('영상을 여는 데 시간이 걸립니다…');
+  if (!(isFinite(rep.duration) && rep.duration > 0)) await fixDuration(rep);
+  if (!rv || rv.clip !== clip) return;
+  resetSeek();
+  const dur = isFinite(rep.duration) && rep.duration > 0 ? rep.duration : clip.dur;
+  rv.dur = dur; $('seek').max = String(dur);
+  if (clip.peak != null && dur > 1) { rv.peak = Math.min(dur - .05, clip.peak); rv.segA = Math.max(0, rv.peak - 1.0); rv.segB = Math.min(dur, rv.peak + .6); rv.seg = !!SET.seg; }
+  else { rv.peak = null; rv.segA = 0; rv.segB = dur; rv.seg = false; }
+  const pm = $('peakMark'), sm = $('segMark');
+  pm.hidden = rv.peak == null; sm.hidden = rv.peak == null;
+  if (rv.peak != null) { pm.style.left = trackPos(rv.peak / dur); sm.style.left = trackPos(rv.segA / dur); sm.style.width = 'calc((100% - 22px) * ' + ((rv.segB - rv.segA) / dur).toFixed(5) + ')'; }
+  layoutStage();
+  rep.playbackRate = rv.speed;
+  seekTo(rv.seg ? rv.segA : 0);
+  rep.play().catch(() => {});
+  watch(); repUi();
+  if (kind === 'judge') say((rv.peak != null ? '공 도착 추정 장면(빨간 표시) 앞뒤를 ' + speedTxt(rv.speed) + '로 반복합니다. ' : '') + '화면을 누르면 공 위치 원이 찍힙니다. 판정 버튼을 누르세요.');
+}
+/* MediaRecorder 영상은 길이 정보가 없을 때가 있어 끝까지 한 번 찾아가야 길이가 정해짐 */
+function fixDuration(v) {
+  return new Promise(ok => {
+    let done = false; const fin = () => { if (done) return; done = true; v.removeEventListener('durationchange', chk); v.removeEventListener('timeupdate', chk); try { v.currentTime = 0; } catch (e) { /* 무시 */ } ok(); };
+    const chk = () => { if (isFinite(v.duration) && v.duration > 0) fin(); };
+    v.addEventListener('durationchange', chk); v.addEventListener('timeupdate', chk);
+    try { v.currentTime = 1e7; } catch (e) { fin(); }
+    setTimeout(fin, 2500);
+  });
+}
+function rawSeek(t) {
+  if (seekBusy) { seekWant = t; return; }
+  seekBusy = true; clearTimeout(seekTimer); seekTimer = setTimeout(seekDone, 1500); /* seeked 가 안 오는 경우 대비 */
+  try { rep.currentTime = t; } catch (e) { seekDone(); }
+}
+function seekDone() {
+  clearTimeout(seekTimer); seekBusy = false;
+  if (seekWant != null) { const t = seekWant; seekWant = null; rawSeek(t); return; }
+  if (stepS) { const s = stepS; setTimeout(() => verifyStep(s), 90); }
+}
+rep.addEventListener('seeked', () => { if (rv) seekDone(); });
+function seekTo(t, keepStep) {
+  if (!rv) return; if (!keepStep) stepS = null;
+  const d = rv.dur || rep.duration || 0; t = clamp(t, 0, Math.max(0, d - .001));
+  rawSeek(t); showTime(t);
+}
+function step(n) {
+  if (!rv) return; rep.pause();
+  const fd = frameDur();
+  if (frameT == null) { seekTo((seekWant != null ? seekWant : rep.currentTime) + n * fd); return; } /* 프레임 시각을 모르는 브라우저: 예전 방식 */
+  const base = stepS ? stepS.want : frameT;
+  stepS = { dir: Math.sign(n), want: base + n * fd, from: stepS ? stepS.from : frameT, tries: 0 };
+  seekTo(stepS.want + .5 * fd, true);
+}
+function verifyStep(s) {
+  if (s !== stepS || !rv) return;
+  const fd = frameDur(), stuck = rvfcPaused && frameT != null && Math.abs(frameT - s.from) < 1e-4;
+  if (stuck && s.tries < 3 && rep.paused && s.want + s.dir * fd >= -fd / 2 && s.want + s.dir * fd <= rv.dur) { s.tries++; s.want += s.dir * fd; seekTo(s.want + .5 * fd, true); return; }
+  stepS = null;
+}
+function showTime(t) {
+  if (!rv) return; const cur = t != null ? t : rep.currentTime;
+  $('seek').value = String(cur); $('rTime').textContent = cur.toFixed(2) + '초' + (rv.peak != null ? ' (' + (cur - rv.peak >= 0 ? '+' : '') + (cur - rv.peak).toFixed(2) + ')' : '');
+}
+let watchId = 0;
+const hasRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function watch() {
+  const my = ++watchId;
+  const tick = (now, meta) => {
+    if (my !== watchId || mode !== 'review' || !rv) return;
+    if (meta) {
+      /* 재생 중 연속된 프레임 간격을 모아 실제 프레임 간격(중앙값)을 씀 — 카메라가 60이라 해도 실제로 30일 수 있음 */
+      if (!rep.paused && lastMeta && meta.presentedFrames === lastMeta.pf + 1) { const d = meta.mediaTime - lastMeta.mt; if (d > .002 && d < .2) { fdS.push(d); if (fdS.length > 90) fdS.shift(); } }
+      lastMeta = { pf: meta.presentedFrames, mt: meta.mediaTime }; frameT = meta.mediaTime; if (rep.paused) rvfcPaused = true;
+    }
+    const t = meta && meta.mediaTime != null ? meta.mediaTime : rep.currentTime;
+    if (rv.seg && !rep.paused && t >= rv.segB) { if (!seekBusy) seekTo(rv.segA); } else if (!seekBusy || rep.paused) showTime(t);
+    if (hasRVFC) rep.requestVideoFrameCallback(tick); else requestAnimationFrame(() => tick());
+  };
+  if (hasRVFC) rep.requestVideoFrameCallback(tick); else requestAnimationFrame(() => tick());
+}
+rep.addEventListener('timeupdate', () => { if (mode === 'review' && rv && !rep.paused && rv.seg && !seekBusy && rep.currentTime >= rv.segB) seekTo(rv.segA); });
+rep.addEventListener('play', () => { stepS = null; repUi(); }); rep.addEventListener('pause', () => repUi());
+function repUi() {
+  if (!rv) return;
+  $('rPlay').textContent = rep.paused ? '재생' : '멈춤';
+  $('rSpeed').textContent = speedTxt(rv.speed);
+  $('rSeg').textContent = rv.seg ? '도착 구간' : '전체 보기'; $('rSeg').classList.toggle('on', rv.seg); $('rSeg').disabled = rv.peak == null;
+  $('rSave').disabled = !rv.clip;
+}
+function closeReview() {
+  watchId++; rep.pause(); rv = null; mark = null; resetZoom(); resetSeek();
+  try { rep.removeAttribute('src'); rep.load(); } catch (e) { /* 무시 */ }
+}
+function backToLive() {
+  closeReview(); pending = null; noVid = false;
+  mode = stream ? 'idle' : 'off';
+  if (stream) { syncLiveDims(); live.play().catch(() => {}); } /* 리플레이 중에 화면이 돌아갔으면 여기서 맞춤 */
+  layoutStage(); ui();
+}
+function saveClip() {
+  if (!rv || !rv.clip) return;
+  const r = recs.find(x => x.id === rv.clip.id), ext = /mp4/.test(rv.clip.mime) ? 'mp4' : 'webm';
+  const name = r ? '투구' + (r.no || '') + '_' + r.inning + '회' + (r.top ? '초' : '말') + '_' + r.batter + '번타자_' + r.label.replace(/[^0-9A-Za-z가-힣 ]/g, ' ').trim() : '투구_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  const a = document.createElement('a'); a.href = rv.clip.url; a.download = name + '.' + ext; document.body.appendChild(a); a.click(); a.remove();
+  say('영상을 저장합니다: ' + a.download);
+}
+
+/* ---------- 판정 ---------- */
+const CALL_COLOR = { S: 'strike', SW: 'strike', B: 'ball', F: 'foul', IPO: 'out', H: 'safe', HBP: 'safe', NC: 'none' };
+const SHORT = { S: 'S', SW: '헛', B: 'B', F: 'F', IPO: '아웃', H: '안타', HBP: '사구', NC: '노' };
+function judge(call) {
+  const withClip = mode === 'review' && rv && rv.kind === 'judge' && pending;
+  if (!withClip && !(noVid && (mode === 'idle' || mode === 'off'))) return;
+  const prev = RULES.clone(G), res = RULES.apply(G, call), ev = res.ev; G = res.state;
+  const id = withClip ? pending.id : nextId(), mi = markInfo();
+  const r = { id, no: ev.counted ? G.no : null, call, label: ev.label, result: ev.result, resultLabel: ev.resultLabel, inning: ev.inning, top: ev.top, batter: ev.batter,
+    after: { b: G.balls, s: G.strikes, o: G.outs }, change: ev.change, foul2: ev.foul2, t: Date.now(), clip: clips.has(id), mark: mark && mi ? { x: +mark.x.toFixed(4), y: +mark.y.toFixed(4), touch: mi.touch, cm: +mi.cm.toFixed(1) } : null };
+  recs.push(r); undoStack.push({ kind: 'call', id, prev }); saveGame();
+  pending = null; noVid = false;
+  const text = RULES.speech(ev, G, SET.count); speak(text);
+  showCall(ev);
+  render();
+  say(resultMsg(ev, r));
+  if (withClip && !SET.autoLive) { rv.kind = 'view'; rv.recId = id; ui(); return; }
+  if (withClip) { mode = 'review'; ui(); setTimeout(() => { if (mode === 'review' && rv && rv.clip && rv.clip.id === id && rv.kind === 'judge') backToLive(); }, 1300); }
+  else ui();
+}
+function resultMsg(ev, r) {
+  const who = r.batter + '번 타자';
+  let t = ev.result ? who + ' ' + ev.resultLabel + '. 다음 ' + (G.order[G.top ? 'top' : 'bot']) + '번 타자.' : ev.label + (ev.foul2 ? ' (2스트라이크 뒤 파울 — 카운트 그대로)' : '') + '. 볼카운트 ' + G.balls + '-' + G.strikes + ', ' + G.outs + '아웃.';
+  if (ev.change) t += ' 3아웃 공수 교대 → ' + RULES.halfLabel(G) + '.';
+  if (ev.call === 'NC') t = '노카운트 — 카운트는 그대로입니다.';
+  return t;
+}
+let callTimer = 0;
+function showCall(ev) {
+  const el = $('call'), b = el.querySelector('b'), sm = el.querySelector('small');
+  const big = ev.result === 'K' || ev.result === 'KS' ? '삼진 아웃' : ev.result === 'BB' ? '볼넷' : ev.result === 'OUT' ? '아웃' : ev.result === 'H' ? '안타·출루' : ev.result === 'HBP' ? '사구' : ev.call === 'SW' ? '헛스윙' : ev.label;
+  const cls = ev.result === 'K' || ev.result === 'KS' ? 'strike' : ev.result === 'BB' ? 'ball' : CALL_COLOR[ev.call];
+  b.textContent = big; sm.hidden = !ev.change && !ev.foul2; sm.textContent = ev.change ? '3아웃 · 공수 교대 → ' + RULES.halfLabel(G) : '2스트라이크 뒤 파울';
+  el.className = 'on ' + cls; clearTimeout(callTimer); callTimer = setTimeout(() => { el.className = ''; }, 1500);
+}
+function undo() {
+  if (mode === 'rec' || mode === 'save') return;
+  const u = undoStack.pop(); if (!u) return say('되돌릴 판정이 없습니다.');
+  G = u.prev;
+  if (u.kind === 'call') {
+    const i = recs.findIndex(r => r.id === u.id), r = i >= 0 ? recs.splice(i, 1)[0] : null; saveGame(); render();
+    const clip = clips.get(u.id);
+    if (clip) { closeReview(); pending = { id: u.id }; openReview(clip, 'judge'); say('"' + (r ? r.label : '') + '" 판정을 되돌렸습니다. 리플레이를 다시 보고 판정하세요.'); }
+    else { closeReview(); pending = null; noVid = true; mode = stream ? 'idle' : 'off'; ui(); say('"' + (r ? r.label : '') + '" 판정을 되돌렸습니다 (영상 없음). 다시 판정하세요.'); }
+  } else { saveGame(); render(); say('직접 고친 카운트를 되돌렸습니다.'); }
+}
+function editCount(k) {
+  if (mode === 'rec' || mode === 'save') return;
+  const prev = RULES.clone(G);
+  if (k === 'B') G.balls = (G.balls + 1) % 4; else if (k === 'S') G.strikes = (G.strikes + 1) % 3; else G.outs = (G.outs + 1) % 3;
+  undoStack.push({ kind: 'edit', prev }); saveGame(); render();
+  say((k === 'B' ? '볼' : k === 'S' ? '스트라이크' : '아웃') + ' 개수를 직접 고쳤습니다 (되돌리기로 취소). 지금 ' + G.balls + '-' + G.strikes + ', ' + G.outs + '아웃.');
+}
+
+/* ---------- 화면 갱신 ---------- */
+function ui() {
+  const st = $('state'), on = mode !== 'off';
+  st.className = mode === 'rec' ? 'rec' : mode === 'review' || mode === 'save' ? 'rev' : on ? 'idle' : '';
+  st.textContent = { off: '카메라 꺼짐', idle: '대기', rec: '녹화 중', save: '저장 중', review: rv && rv.kind === 'view' ? '다시 보기' : '판정 대기', edit: '존 조정', plate: '플레이트 지정' }[mode] || '';
+  const go = $('go'), judging = (mode === 'review' && rv && rv.kind === 'judge') || ((mode === 'idle' || mode === 'off') && noVid);
+  go.hidden = judging || (mode === 'review' && rv && rv.kind === 'view') || (mode === 'off' && noVid);
+  go.className = mode === 'rec' ? 'rec' : '';
+  go.disabled = !(mode === 'idle' || mode === 'rec' || mode === 'edit' || mode === 'plate');
+  if (mode === 'idle') go.textContent = '투구 시작'; else if (mode === 'save') go.textContent = '리플레이 준비 중…'; else if (mode === 'edit') go.textContent = '존 조정 끝'; else if (mode === 'plate') go.textContent = '플레이트 지정 취소'; else if (mode === 'off') go.textContent = '투구 시작';
+  $('judge').hidden = !judging; $('judgeHead').hidden = !judging;
+  $('judgeInfo').textContent = RULES.halfLabel(G) + ' · ' + G.order[G.top ? 'top' : 'bot'] + '번 타자 · ' + G.balls + '-' + G.strikes + ', ' + G.outs + '아웃';
+  const armed = performance.now() - discardAt < 2500; $('jUndo').textContent = noVid && mode !== 'review' ? '취소' : armed ? '한 번 더 → 버림' : '다시 찍기'; $('jUndo').classList.toggle('armed', armed && mode === 'review');
+  $('viewBar').hidden = !(mode === 'review' && rv && rv.kind === 'view');
+  const last = undoStack.length && undoStack[undoStack.length - 1];
+  $('vFix').disabled = !!pending || !(rv && rv.kind === 'view' && last && last.kind === 'call' && last.id === rv.recId);
+  $('vClose').textContent = pending ? '판정하던 투구로' : '라이브로 돌아가기';
+  $('sub').hidden = judging || mode === 'review';
+  $('lastRep').disabled = !(mode === 'idle' && lastClipRec());
+  $('noVid').disabled = !(mode === 'idle' || mode === 'off');
+  $('undo').disabled = !(undoStack.length && (mode === 'idle' || mode === 'off'));
+  $('repBar').hidden = mode !== 'review';
+  live.style.visibility = mode === 'review' ? 'hidden' : 'visible'; rep.style.visibility = mode === 'review' ? 'visible' : 'hidden';
+  $('camChip').hidden = !(mode === 'idle' || mode === 'rec');
+  $('recChip').hidden = mode !== 'rec';
+  stage.style.cursor = mode === 'edit' ? 'move' : mode === 'plate' ? 'crosshair' : mode === 'review' ? 'crosshair' : '';
+  const lk = mode + '|' + (rv ? rv.kind : '') + '|' + noVid; if (lk !== lastLayoutKey) { lastLayoutKey = lk; layoutStage(); }
+  applyZoom(); markUi(); draw();
+}
+let lastLayoutKey = '';
+const lastClipRec = () => { for (let i = recs.length - 1; i >= 0; i--) if (clips.has(recs[i].id)) return recs[i]; return null; };
+function render() {
+  $('inn').textContent = RULES.halfLabel(G);
+  $('batter').textContent = G.order[G.top ? 'top' : 'bot'] + '번 타자';
+  $('pc').textContent = G.pitches[G.top ? 'top' : 'bot'];
+  const lights = (id, n) => $(id).querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < n));
+  lights('cB', G.balls); lights('cS', G.strikes); lights('cO', G.outs);
+  /* 지금 타자의 투구 */
+  const cur = [], h = G.top, bat = G.order[G.top ? 'top' : 'bot'];
+  for (let i = recs.length - 1; i >= 0; i--) { const r = recs[i]; if (r.inning !== G.inning || r.top !== h || r.batter !== bat || r.result) break; cur.unshift(r); }
+  const lastPA = [...recs].reverse().find(r => r.result);
+  const strip = $('paStrip'); strip.replaceChildren();
+  const lab = document.createElement('span'); lab.textContent = cur.length ? '이번 타석' : '이번 타석 첫 공'; strip.appendChild(lab);
+  for (const r of cur) { const b = document.createElement('b'); b.className = CALL_COLOR[r.call]; b.textContent = SHORT[r.call]; b.title = r.label; strip.appendChild(b); }
+  if (lastPA) { const s = document.createElement('span'); s.className = 'last'; s.textContent = '직전: ' + lastPA.batter + '번 ' + lastPA.resultLabel; strip.appendChild(s); }
+  syncGameSel(); ui();
+}
+function renderHist() {
+  const counted = recs.filter(r => r.call !== 'NC'), strikes = counted.filter(r => r.call !== 'B' && r.call !== 'HBP').length;
+  const k = recs.filter(r => r.result === 'K' || r.result === 'KS').length, bb = recs.filter(r => r.result === 'BB').length;
+  $('stats').innerHTML = '';
+  for (const [v, l] of [[counted.length, '투구'], [counted.length ? Math.round(strikes / counted.length * 100) + '%' : '-', '스트라이크%'], [k, '삼진'], [bb, '볼넷']]) { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.textContent = l; d.append(b, s); $('stats').appendChild(d); }
+  const list = $('histList'); list.replaceChildren();
+  if (!recs.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '아직 판정한 투구가 없습니다.'; list.appendChild(p); return; }
+  let half = null, pa = null, paBat = 0;
+  for (const r of recs) {
+    const hk = r.inning + (r.top ? 't' : 'b');
+    if (hk !== half) { half = hk; const hh = document.createElement('div'); hh.className = 'half'; hh.textContent = r.inning + '회' + (r.top ? '초' : '말'); list.appendChild(hh); pa = null; }
+    if (pa && paBat !== r.batter) pa = null;
+    if (!pa) { pa = document.createElement('div'); pa.className = 'pa'; paBat = r.batter; const w = document.createElement('span'); w.className = 'who'; w.textContent = r.batter + '번 타자'; pa.appendChild(w); list.appendChild(pa); }
+    const b = document.createElement('button'); b.className = CALL_COLOR[r.call] + (clips.has(r.id) ? '' : ' nov'); b.textContent = SHORT[r.call]; b.title = (r.no ? r.no + '구 ' : '') + r.label + (r.mark ? (r.mark.touch ? ' · 존 걸침' : ' · 존 밖') : '');
+    b.onclick = () => { const c = clips.get(r.id); if (!c) return say('이 투구의 영상은 지워졌습니다 (앱을 다시 열었거나 오래된 영상).'); if (mode === 'rec' || mode === 'save') return say('녹화 중에는 다시 볼 수 없습니다. 녹화가 끝난 뒤에 보세요.'); $('hist').hidden = true; if (mode === 'review') closeReview(); openReview(c, 'view', r.id); say(r.batter + '번 타자 ' + (r.no || '') + '구: ' + r.label + ' — 다시 보기'); };
+    pa.appendChild(b);
+    if (r.result || r.change) { if (r.result) { const s = document.createElement('span'); s.className = 'res'; s.textContent = r.resultLabel; s.style.color = r.result === 'BB' || r.result === 'H' || r.result === 'HBP' ? '#8fb4ff' : '#ff8a8e'; pa.appendChild(s); } pa = null; }
+  }
+}
+function syncGameSel() {
+  const inn = $('innSel'); if (!inn.options.length) for (let i = 1; i <= 15; i++) inn.appendChild(new Option(i + '회', String(i)));
+  const bat = $('batSel'); if (!bat.options.length) for (let i = 1; i <= 9; i++) bat.appendChild(new Option(i + '번', String(i)));
+  inn.value = String(G.inning); $('halfSel').value = G.top ? 'top' : 'bot'; bat.value = String(G.order[G.top ? 'top' : 'bot']);
+}
+
+/* ---------- 화면 터치: 존 조정 · 플레이트 · 리플레이(공 찍기·확대 이동) ---------- */
+const ptrs = new Map(); let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (mode === 'edit') {
+    /* 가장 가까운 모서리를 잡되, 모서리보다 상자 가운데에 더 가까우면 옮기기 (상자가 작아도 옮길 수 있게) */
+    const p = toNorm(e), z = zone(), W = SW(), H = SH(), P = [p.x * W, p.y * H];
+    const corners = [[z.x, z.y, 'tl'], [z.x + z.w, z.y, 'tr'], [z.x, z.y + z.h, 'bl'], [z.x + z.w, z.y + z.h, 'br']];
+    let c = null, dc = 1e9; for (const q of corners) { const d = Math.hypot(q[0] * W - P[0], q[1] * H - P[1]); if (d < dc) { dc = d; c = q; } }
+    const dCen = Math.hypot((z.x + z.w / 2) * W - P[0], (z.y + z.h / 2) * H - P[1]);
+    const inside = p.x > z.x && p.x < z.x + z.w && p.y > z.y && p.y < z.y + z.h;
+    const kind = dc < 30 && !(inside && dCen < dc) ? c[2] : inside || dCen < 40 ? 'move' : null;
+    if (kind) { drag = { kind, p0: p, z0: Object.assign({}, z) }; stage.setPointerCapture(e.pointerId); }
+    return;
+  }
+  if (mode === 'plate') { platePts.push(toNorm(e)); if (platePts.length >= 2) finishPlate(); else { say('② 같은 모서리의 오른쪽 끝을 누르세요.'); draw(); } return; }
+  if (mode !== 'review') return;
+  stage.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; drag = { pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y), z0: Z.z, mid: toNorm({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }) }; }
+});
+stage.addEventListener('pointermove', e => {
+  if (mode === 'edit' && drag) {
+    const p = toNorm(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y, z0 = drag.z0; let z = Object.assign({}, z0);
+    if (drag.kind === 'move') { z.x = clamp(z0.x + dx, 0, 1 - z0.w); z.y = clamp(z0.y + dy, 0, 1 - z0.h); }
+    else { let l = z0.x, t = z0.y, r = z0.x + z0.w, b = z0.y + z0.h; if (drag.kind[1] === 'l') l = clamp(l + dx, 0, r - .02); else r = clamp(r + dx, l + .02, 1); if (drag.kind[0] === 't') t = clamp(t + dy, 0, b - .02); else b = clamp(b + dy, t + .02, 1); z = { x: l, y: t, w: r - l, h: b - t }; }
+    ZONES[okey()] = z; draw(); return;
+  }
+  if (mode !== 'review' || !ptrs.has(e.pointerId)) return;
+  const q = ptrs.get(e.pointerId), dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
+  if (Math.hypot(q.x - q.x0, q.y - q.y0) > 8) q.moved = true;
+  if (drag && drag.pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); zoomAt(drag.z0 * d / Math.max(20, drag.d0), drag.mid.x, drag.mid.y); return; }
+  if (ptrs.size === 1 && Z.z > 1 && q.moved) { Z.tx += dx; Z.ty += dy; applyZoom(); draw(); }
+});
+const ptrEnd = e => {
+  if (mode === 'edit' && drag) { drag = null; keep('ump.zone', ZONES); return; }
+  if (!ptrs.has(e.pointerId)) return;
+  const q = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
+  if (drag && drag.pinch) { if (!ptrs.size) drag = null; return; }
+  if (mode === 'review' && !q.moved && e.type === 'pointerup') { mark = toNorm(e); rep.pause(); markUi(); draw(); }
+};
+stage.addEventListener('pointerup', ptrEnd); stage.addEventListener('pointercancel', ptrEnd);
+function finishPlate() {
+  const [a, b] = platePts, A = { x: a.x * vw, y: a.y * vh }, B = { x: b.x * vw, y: b.y * vh }, d = Math.hypot(B.x - A.x, B.y - A.y);
+  platePts = []; mode = 'idle';
+  if (d < 10) { ui(); return say('두 점이 너무 가깝습니다. 설정에서 "플레이트 지정"을 다시 누르세요.'); }
+  CALZ[okey()] = { s: d / PLATE / vw, cx: (A.x + B.x) / 2 / vw, gy: (A.y + B.y) / 2 / vh }; keep('ump.calz', CALZ); applyCalz(); ui();
+  say('홈플레이트 위에 존을 만들었습니다 (타자 키 ' + SET.batH + 'cm, KBO ABS 비율). 키는 설정에서 바꿀 수 있습니다.');
+}
+
+/* ---------- 버튼 ---------- */
+$('camBtn').onclick = camera;
+$('go').onclick = () => {
+  unlockVoice();
+  if (mode === 'idle') startPitch();
+  else if (mode === 'rec') { if (rec && performance.now() - rec.t0 < 700) return; stopPitch(); } /* 두 번 연달아 눌러 바로 멈추는 것 막기 */
+  else if (mode === 'edit') { mode = 'idle'; keep('ump.zone', ZONES); ui(); say('존 위치를 저장했습니다.'); }
+  else if (mode === 'plate') { platePts = []; mode = 'idle'; ui(); say('플레이트 지정을 취소했습니다.'); }
+};
+document.querySelectorAll('#judge [data-c]').forEach(b => { b.onclick = () => judge(b.dataset.c); });
+$('jUndo').onclick = () => {
+  if (noVid && mode !== 'review') { noVid = false; ui(); return say('영상 없이 판정을 취소했습니다.'); }
+  if (!pending) return;
+  /* 녹화를 버리는 버튼이라 한 번 더 눌러야 버림 (옆 버튼을 잘못 눌러 영상을 잃지 않게) */
+  if (performance.now() - discardAt > 2500) { discardAt = performance.now(); ui(); setTimeout(() => { if (performance.now() - discardAt >= 2500) ui(); }, 2600); return say('한 번 더 누르면 이번 녹화를 버립니다.'); }
+  discardAt = -1e9;
+  const c = clips.get(pending.id); if (c) { URL.revokeObjectURL(c.url); clips.delete(pending.id); }
+  backToLive(); say('이번 녹화를 버렸습니다. 다시 "투구 시작"을 누르세요.');
+};
+$('undo').onclick = undo;
+$('vFix').onclick = () => { undo(); };
+$('vClose').onclick = () => {
+  if (pending && clips.has(pending.id)) { closeReview(); openReview(clips.get(pending.id), 'judge'); return; } /* 판정하던 투구가 있으면 그리로 */
+  backToLive(); say('라이브 화면입니다. "투구 시작"을 누르세요.');
+};
+$('lastRep').onclick = () => { const r = lastClipRec(); if (!r) return; openReview(clips.get(r.id), 'view', r.id); say((r.no || '') + '구 ' + r.label + ' — 다시 보기'); };
+$('noVid').onclick = () => { if (!(mode === 'idle' || mode === 'off')) return; noVid = true; ui(); say('영상 없이 판정합니다. 판정 버튼을 누르세요.'); };
+$('cB').onclick = () => editCount('B'); $('cS').onclick = () => editCount('S'); $('cO').onclick = () => editCount('O');
+$('rPlay').onclick = () => { if (!rv) return; if (rep.paused) { if (rv.seg && (rep.currentTime < rv.segA || rep.currentTime >= rv.segB - .02)) seekTo(rv.segA); rep.play().catch(() => {}); } else rep.pause(); };
+$('rPrev').onclick = () => step(-1); $('rNext').onclick = () => step(1);
+$('rBack').onclick = () => { if (rv) { rep.pause(); seekTo(rep.currentTime - .5); } };
+$('rFwd').onclick = () => { if (rv) { rep.pause(); seekTo(rep.currentTime + .5); } };
+$('rSpeed').onclick = () => { if (!rv) return; const i = SPEEDS.indexOf(rv.speed); rv.speed = SPEEDS[(i + 1) % SPEEDS.length]; rep.playbackRate = rv.speed; repUi(); say('리플레이 ' + speedTxt(rv.speed)); };
+$('rSeg').onclick = () => { if (!rv || rv.peak == null) return; rv.seg = !rv.seg; if (rv.seg) seekTo(rv.segA); repUi(); };
+$('rZoom').onclick = () => { if (!rv) return; const nz = Z.z >= 3 ? 1 : Z.z >= 2 ? 3 : 2; if (nz === 1) { resetZoom(); draw(); return; } const z = zone(), c = mark || { x: z.x + z.w / 2, y: z.y + z.h / 2 }; zoomAt(nz, c.x, c.y); };
+$('rSave').onclick = saveClip;
+$('seek').addEventListener('input', () => { if (!rv) return; rep.pause(); seekTo(Number($('seek').value)); });
+addEventListener('keydown', e => {
+  if (e.target && /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
+  if (mode === 'review' && rv) { if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } else if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } else if (e.key === ' ') { $('rPlay').onclick(); e.preventDefault(); } }
+  else if ((mode === 'idle' || mode === 'rec') && (e.key === 'Enter' || e.key === ' ')) { $('go').onclick(); e.preventDefault(); }
+});
+
+/* 설정 시트 */
+const openSheet = id => { $(id).hidden = false; }, closeSheet = id => { $(id).hidden = true; };
+$('setBtn').onclick = () => { syncGameSel(); camInfo(); openSheet('sheet'); };
+$('sheetClose').onclick = () => closeSheet('sheet');
+$('histBtn').onclick = () => { renderHist(); openSheet('hist'); };
+$('histClose').onclick = () => closeSheet('hist');
+for (const id of ['sheet', 'hist']) $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheet(id); });
+$('qSel').value = String(SET.q); $('fpsSel').value = String(SET.fps); $('autoSel').value = String(SET.auto); $('spdSel').value = String(SET.speed);
+$('segOn').checked = !!SET.seg; $('autoLive').checked = !!SET.autoLive; $('zoneOn').checked = !!SET.zoneOn; $('voiceOn').checked = !!SET.voice; $('countOn').checked = !!SET.count; $('shutter').checked = !!SET.shutter;
+$('ballSel').value = String(SET.ballR); $('batH').value = String(SET.batH);
+const reCam = () => { if (stream && (mode === 'idle' || mode === 'review')) { if (mode === 'review' && !pending) backToLive(); camera(); } }; /* 판정 대기 중이면 판정 화면은 두고 카메라만 다시 */
+$('qSel').onchange = () => { SET.q = $('qSel').value; saveSet(); reCam(); say('화질을 바꿨습니다. 카메라를 다시 연결합니다.'); };
+$('fpsSel').onchange = () => { SET.fps = Number($('fpsSel').value); saveSet(); reCam(); };
+$('camRe').onclick = () => { if (mode === 'rec' || mode === 'save') return; if (mode === 'review' && !pending) backToLive(); camera(); };
+$('autoSel').onchange = () => { SET.auto = Number($('autoSel').value); saveSet(); };
+$('spdSel').onchange = () => { SET.speed = Number($('spdSel').value); saveSet(); };
+$('segOn').onchange = () => { SET.seg = $('segOn').checked; saveSet(); };
+$('autoLive').onchange = () => { SET.autoLive = $('autoLive').checked; saveSet(); };
+$('zoneOn').onchange = () => { SET.zoneOn = $('zoneOn').checked; saveSet(); draw(); };
+$('ballSel').onchange = () => { SET.ballR = Number($('ballSel').value); saveSet(); draw(); markUi(); };
+$('shutter').onchange = () => { SET.shutter = $('shutter').checked; saveSet(); extras(); };
+$('camZoom').oninput = () => { SET.camZoom = Number($('camZoom').value); $('camZoomVal').textContent = SET.camZoom.toFixed(1) + '×'; saveSet(); if (track) track.applyConstraints({ advanced: [{ zoom: SET.camZoom }] }).catch(() => {}); };
+$('voiceOn').onchange = () => { SET.voice = $('voiceOn').checked; saveSet(); unlockVoice(); if (SET.voice) speak('스트라이크', true); else if (hasTTS) speechSynthesis.cancel(); };
+$('countOn').onchange = () => { SET.count = $('countOn').checked; saveSet(); };
+$('voiceSel').onchange = () => { SET.voiceName = $('voiceSel').value; saveSet(); loadVoices(); unlockVoice(); speak('볼. 원 볼 노 스트라이크', true); };
+$('batH').onchange = () => { const v = Number($('batH').value); if (!(v >= 120 && v <= 210)) { $('batH').value = String(SET.batH); return say('키는 120~210cm 사이로 입력하세요.'); } SET.batH = v; saveSet(); if (CALZ[okey()]) { applyCalz(); draw(); say('타자 키 ' + v + 'cm로 존 높이를 맞췄습니다.'); } else say('타자 키를 저장했습니다. "플레이트 지정"을 하면 이 키로 존을 만듭니다.'); };
+$('plateBtn').onclick = () => { closeSheet('sheet'); if (mode !== 'idle') return say('카메라를 켠 대기 화면에서 지정하세요.'); platePts = []; mode = 'plate'; ui(); say('① 홈플레이트 앞쪽(투수 쪽) 모서리의 왼쪽 끝을 누르세요.'); };
+$('zoneEdit').onclick = () => { closeSheet('sheet'); if (mode !== 'idle') return say('카메라를 켠 대기 화면에서 조정하세요.'); mode = 'edit'; ui(); say('존 상자를 끌어서 옮기고, 노란 모서리를 끌어 크기를 맞추세요. 끝나면 "존 조정 끝".'); };
+const gameEdit = f => { if (mode === 'rec' || mode === 'save') return; const prev = RULES.clone(G); f(); undoStack.push({ kind: 'edit', prev }); saveGame(); render(); };
+$('innSel').onchange = () => gameEdit(() => { G.inning = Number($('innSel').value); });
+$('halfSel').onchange = () => gameEdit(() => { G.top = $('halfSel').value === 'top'; G.outs = 0; G.balls = 0; G.strikes = 0; });
+$('batSel').onchange = () => gameEdit(() => { G.order[G.top ? 'top' : 'bot'] = Number($('batSel').value); G.balls = 0; G.strikes = 0; });
+$('newGame').onclick = () => {
+  if (mode === 'rec' || mode === 'save') return;
+  if (!confirm('새 경기를 시작할까요? 카운트·이닝·판정 기록과 영상을 모두 지웁니다.')) return;
+  if (mode === 'review') backToLive();
+  G = RULES.newGame(); recs = []; undoStack = []; for (const c of clips.values()) URL.revokeObjectURL(c.url); clips.clear(); saveGame(); render(); closeSheet('sheet'); say('새 경기를 시작합니다. 1회초 1번 타자.');
+};
+
+/* ---------- 시작 ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (mode === 'rec') stopPitch(); return; }
+  if (stream) { wake(); if (mode !== 'review') live.play().catch(() => {}); const t = stream.getVideoTracks()[0]; if (!t || t.readyState === 'ended') camera(); }
+});
+render(); layoutStage();
+if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(p => { if (p.state === 'granted' && load('ump.cam', false)) camera(); }).catch(() => {});
+
+</script>
+</body>
+</html>
